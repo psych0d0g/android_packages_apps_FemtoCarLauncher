@@ -19,8 +19,8 @@ export const MAX_EASE_MS = 2_000;
 
 // Ease duration matched to the measured inter-fix interval, so each ease
 // finishes right as the next fix lands and the camera never stops between
-// fixes. The previous fixed 1000 ms duration fought the fix cadence (250 ms
-// default): every fix interrupted the running ease and restarted its
+// fixes. The previous fixed 1000 ms duration fought the fix cadence (then a
+// 250 ms request interval): every fix interrupted the running ease and restarted its
 // accelerate-decelerate curve, which read as stop-start jank.
 export function easeDurationMs(dtMs: number): number {
     return Math.max(MIN_EASE_MS, Math.min(MAX_EASE_MS, dtMs));
@@ -242,14 +242,19 @@ export function isPaddingOnlyReflow(previous: ReflowFix | null, next: ReflowFix)
     );
 }
 
-// A parked vehicle still gets a fix every second, usually with the same or a
-// centimetre-different position. Easing the camera to it anyway keeps MapLibre
-// rendering continuously (each ease lasts until the next fix), which on a
-// head unit (RK3399, pitched 3D map) costs more than a full big core in the
-// launcher's RenderThread plus the WebView GPU thread. A fix whose camera
-// would move by less than this many screen pixels — with the same zoom, tilt,
-// padding and (within FOLLOW_STILL_BEARING_DEG) heading — is skipped.
-export const FOLLOW_STILL_PX = 0.5;
+// A parked vehicle still gets fixes (one per request interval, more from a
+// fast receiver), with a position that wanders by GNSS noise. Easing the
+// camera to it anyway keeps MapLibre rendering continuously (each ease lasts
+// until the next fix), which on a head unit (RK3399, pitched 3D map) costs
+// more than a full big core in the launcher's RenderThread plus the WebView
+// GPU thread. A fix whose camera would move by less than this many screen
+// pixels — with the same zoom, tilt, padding and (within
+// FOLLOW_STILL_BEARING_DEG) heading — is skipped. 1.5 px (about 1.2 m at
+// zoom 16 in mid latitudes) sits above a 10 Hz receiver's fix-to-fix jitter;
+// the skipped fix is not applied, so slow drift still adds up to a move. The
+// host holds the last moving bearing near standstill (carriedBearing,
+// MapPanel.kt), so a parked car's heading noise does not defeat the gate.
+export const FOLLOW_STILL_PX = 1.5;
 export const FOLLOW_STILL_BEARING_DEG = 0.5;
 
 // Web Mercator ground resolution of MapLibre's 512-px tiles, metres per pixel.

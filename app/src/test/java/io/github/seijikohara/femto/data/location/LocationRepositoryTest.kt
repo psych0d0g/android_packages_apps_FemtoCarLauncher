@@ -138,7 +138,7 @@ class LocationRepositoryTest {
                 // Swap the request parameters mid-collection: flatMapLatest must tear
                 // down the old registration and bring up a new one without dropping
                 // the subscriber.
-                settings.value = LocationSettings.Default.copy(intervalMillis = 1_000L)
+                settings.value = LocationSettings.Default.copy(intervalMillis = 2_000L)
 
                 simulateFix(fakeLocation(latitude = 20.0))
                 // The swap re-runs the getLastKnownLocation seed, which may replay

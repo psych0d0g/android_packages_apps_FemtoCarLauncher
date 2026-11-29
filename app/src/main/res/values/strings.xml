@@ -437,7 +437,7 @@
     <string name="settings_location_quality_low">Low power</string>
     <string name="settings_group_location_interval">Update interval</string>
     <string name="settings_location_interval_value">%1$d ms</string>
-    <string name="settings_location_interval_desc">How often position updates are requested. Shorter is smoother; longer reduces load on slow head units. Many GNSS chips cap at one update per second regardless.</string>
+    <string name="settings_location_interval_desc">How often position updates are requested. Longer reduces load on slow head units. One second is the minimum; faster fixes add load without visibly smoother map motion.</string>
     <string name="settings_group_location_min_distance">Minimum distance</string>
     <string name="settings_location_min_distance_value">%1$d m</string>
     <string name="settings_location_min_distance_desc">Skip updates closer than this to the last position; 0 delivers every fix.</string>

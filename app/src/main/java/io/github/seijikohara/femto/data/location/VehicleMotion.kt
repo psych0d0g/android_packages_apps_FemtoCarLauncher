@@ -55,7 +55,7 @@ internal enum class VehicleMotion {
  * A fix is live within [LOCATION_STALE_THRESHOLD_MS] ([isFresh]). That window
  * is the project's single definition of when a position stops describing the
  * present, and the map's live chevron uses it too. The request interval is
- * 250 ms by default and at most 2 s, so a receiver that is fixing stays well
+ * 1 s by default and at most 2 s, so a receiver that is fixing stays well
  * inside it. The cached seed a subscription starts with passes only when
  * another app had the receiver fixing moments ago. The fix's own speed covers
  * the first fix of a process, which only anchors the trip math and so leaves

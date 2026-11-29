@@ -184,11 +184,12 @@ private fun LocationSettings.toLocationRequest(): LocationRequestCompat =
     LocationRequestCompat
         .Builder(intervalMillis)
         .setQuality(quality.toCompatQuality())
-        // The head unit runs on vehicle power: never throttle below the requested
-        // interval — let the GNSS chip deliver fixes as fast as it emits them. The
-        // interval itself is the user-facing rate knob, so a separate min-interval
-        // setting would only duplicate it.
-        .setMinUpdateIntervalMillis(0L)
+        // Throttle delivery to the requested interval: a GNSS chip emitting at
+        // 5-10 Hz would otherwise push every fix through Compose and the map
+        // bridge, which is the CPU/GPU load the interval exists to bound. The
+        // interval is the user-facing rate knob (floored at
+        // MIN_LOCATION_INTERVAL_MS), so the min interval simply follows it.
+        .setMinUpdateIntervalMillis(intervalMillis.coerceAtLeast(MIN_LOCATION_INTERVAL_MS))
         .setMinUpdateDistanceMeters(minUpdateDistanceMeters.toFloat())
         .build()
 

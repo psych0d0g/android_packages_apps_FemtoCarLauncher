@@ -341,6 +341,7 @@ function noPendingCalls(): PendingBridgeCalls {
         setGoogleMapsOptions: null,
         setFollow: null,
         setNorthUp: null,
+        setMapPaused: null,
         onHostResume: false,
     };
 }

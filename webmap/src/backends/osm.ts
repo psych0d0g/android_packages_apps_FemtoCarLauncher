@@ -20,6 +20,7 @@ import type { PageReporter, PendingBridgeCalls } from "../bridge";
 import { webglRenderer, webglSupport } from "../bridge";
 import { chevronHandles } from "../chevron";
 import { createFollowEngine } from "../follow-camera";
+import { installFrameCap } from "../frame-cap";
 import { createNoTileWatchdog, createStyleLoadWatchdog } from "../load-outcome";
 import { requestStatusOf } from "../request-status";
 import {
@@ -77,6 +78,10 @@ export function init(reporter: PageReporter, pending: PendingBridgeCalls): void 
         return;
     }
 
+    // Cap the render loop's frame rate before MapLibre schedules its first
+    // frame; the cap also holds frames while the host covers the map.
+    const frameCap = installFrameCap();
+
     // Host-supplied endpoints, read once: they are fixed for the page's life
     // (a change on the Kotlin side rebuilds the WebView).
     const bridge = window.femtoBridge;
@@ -114,6 +119,10 @@ export function init(reporter: PageReporter, pending: PendingBridgeCalls): void 
             // glyphs, hosted styles, the bundled styles' sources — goes to the
             // configured host instead, so a mirror needs no style rewriting.
             transformRequest: (url) => ({ url: rewriteHost(url, UPSTREAM_TILE_HOST, tileHost) }),
+            // No symbol / tile cross-fade: each fade keeps the map repainting
+            // for its duration after every placement change, and a driving
+            // camera changes placement on nearly every frame.
+            fadeDuration: 0,
         });
         // Log the first rendered frame once, then detach: "render" fires on
         // every painted frame, so a persistent listener spews ~60 lines/sec
@@ -289,6 +298,12 @@ export function init(reporter: PageReporter, pending: PendingBridgeCalls): void 
         window.setFollow = engine.setFollow;
         window.setNorthUp = engine.setNorthUp;
         window.onHostResume = engine.onHostResume;
+        // Android -> JS: the map is covered (or uncovered). Stop a running
+        // ease and hold frames; the host re-pushes the latest fix on uncover.
+        window.setMapPaused = (paused) => {
+            if (paused) liveMap.stop();
+            frameCap.setPaused(paused);
+        };
         // Android -> JS: switch the base style and (for the ACCENT scheme)
         // its recolour palette; an empty bg means a plain, non-accent style.
         // MapLibre's attribution control, present only while a style whose
@@ -365,6 +380,7 @@ export function init(reporter: PageReporter, pending: PendingBridgeCalls): void 
         if (pending.setFeatures) window.setFeatures(...pending.setFeatures);
         if (pending.setNorthUp != null) window.setNorthUp(pending.setNorthUp);
         if (pending.setFollow != null) window.setFollow(pending.setFollow);
+        if (pending.setMapPaused != null) window.setMapPaused(pending.setMapPaused);
         if (pending.updateCamera) window.updateCamera(...pending.updateCamera);
         if (pending.onHostResume) window.onHostResume();
     } catch (e) {

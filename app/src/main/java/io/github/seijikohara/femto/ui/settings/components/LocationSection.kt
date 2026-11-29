@@ -18,7 +18,9 @@ import io.github.seijikohara.femto.ui.settings.SettingsUiState
 import io.github.seijikohara.femto.ui.settings.TrackExportState
 
 private const val LOCATION_INTERVAL_STEP_MS = 250L
-private const val MIN_LOCATION_INTERVAL_STEPS = 1
+
+// 1000 ms floor (MIN_LOCATION_INTERVAL_MS): faster fixes only add load.
+private const val MIN_LOCATION_INTERVAL_STEPS = 4
 private const val MAX_LOCATION_INTERVAL_STEPS = 8
 private const val MIN_LOCATION_MIN_DISTANCE = 0
 private const val MAX_LOCATION_MIN_DISTANCE = 25

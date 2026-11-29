@@ -131,7 +131,9 @@ import kotlinx.coroutines.delay
  *
  * [ON_START][androidx.lifecycle.Lifecycle.Event.ON_START] resumes the WebView and
  * nudges the map to re-measure/repaint; the WebView is paused only on ON_STOP (a
- * visible WebView paused on ON_PAUSE can drop its GL context).
+ * visible WebView paused on ON_PAUSE can drop its GL context). While [covered]
+ * (a dashboard panel over the map) the WebView stays resumed but the page holds
+ * its frames and receives no fixes.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -149,6 +151,10 @@ internal fun WebMapView(
     onBearingChange: (Float) -> Unit = {},
     onOpenLicenses: () -> Unit = {},
     attributionBottomInset: Dp = 0.dp,
+    // True while a dashboard panel covers the map: fixes are not pushed and the
+    // page holds its frames (setMapPaused), so a hidden map stops easing and
+    // rendering; the latest fix is pushed again on uncover.
+    covered: Boolean = false,
 ) {
     val context = LocalContext.current
     // The bridge object below is registered once per WebView instance and would
@@ -781,9 +787,16 @@ internal fun WebMapView(
     // Each effect keys on [pageReady] (so it fires once the page is ready) and on
     // [webView] (so a rebuilt WebView gets the state re-pushed), then pushes the
     // current state to the page.
+    // Declared before the camera push so an uncover resumes the page's frames
+    // before the re-pushed fix starts its move.
+    LaunchedEffect(webView, pageReady.value, covered) {
+        if (!pageReady.value) return@LaunchedEffect
+        webView.evaluateJavascript("window.setMapPaused && setMapPaused($covered)", null)
+    }
     LaunchedEffect(
         webView,
         pageReady.value,
+        covered,
         location.latitude,
         location.longitude,
         mapConfig.zoom,
@@ -794,7 +807,7 @@ internal fun WebMapView(
         mapConfig.leftSafeFraction,
         markerColor,
     ) {
-        if (!pageReady.value) return@LaunchedEffect
+        if (!pageReady.value || covered) return@LaunchedEffect
         val bearing = location.carriedBearing(bearingHolder)
         webView.evaluateJavascript(
             "window.updateCamera && updateCamera(" +

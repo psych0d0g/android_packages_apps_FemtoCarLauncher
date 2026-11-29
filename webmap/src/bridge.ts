@@ -58,6 +58,11 @@ declare global {
         onHostResume: () => void;
         setFollow: (follow: boolean) => void;
         setNorthUp: (enabled: boolean) => void;
+        // True while the host covers the map (an expanded dashboard panel):
+        // the page holds its frames until false. The host also stops pushing
+        // fixes meanwhile and re-pushes the latest on uncover. OSM only; the
+        // Google page keeps the boot stub.
+        setMapPaused: (paused: boolean) => void;
     }
 }
 
@@ -260,6 +265,7 @@ export interface PendingBridgeCalls {
     setGoogleMapsOptions: Parameters<Window["setGoogleMapsOptions"]> | null;
     setFollow: boolean | null;
     setNorthUp: boolean | null;
+    setMapPaused: boolean | null;
     onHostResume: boolean;
 }
 
@@ -271,6 +277,7 @@ export function installPendingStubs(): PendingBridgeCalls {
         setGoogleMapsOptions: null,
         setFollow: null,
         setNorthUp: null,
+        setMapPaused: null,
         onHostResume: false,
     };
     window.updateCamera = (...a) => {
@@ -290,6 +297,9 @@ export function installPendingStubs(): PendingBridgeCalls {
     };
     window.setNorthUp = (e) => {
         pending.setNorthUp = e;
+    };
+    window.setMapPaused = (p) => {
+        pending.setMapPaused = p;
     };
     window.onHostResume = () => {
         pending.onHostResume = true;
@@ -367,7 +377,9 @@ export function frameSampleDetail(intervalsMs: number[]): string {
 // statistics measure the launcher's Compose frames, which stay on time while
 // the WebView's renderer is saturated by a heavy map — this is the number
 // that shows that. requestAnimationFrame only fires while the page is
-// visible, so a hidden page simply pauses mid-burst and resumes with it.
+// visible, so a hidden page simply pauses mid-burst and resumes with it. On
+// the OSM page the frames come through the frame cap (frame-cap.ts), so the
+// sample reads the capped cadence, and a covered map pauses the burst too.
 export function startFrameSampler(report: (kind: MapEventKind, detail: string) => void): void {
     const burst = { last: 0, intervals: [] as number[] };
     const onFrame = (now: number): void => {
