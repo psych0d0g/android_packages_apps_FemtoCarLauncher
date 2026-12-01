@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import io.github.seijikohara.femto.BuildConfig
+import io.github.seijikohara.femto.MainActivity
 import io.github.seijikohara.femto.R
 import io.github.seijikohara.femto.data.common.finishAsync
 import io.github.seijikohara.femto.data.common.holdsHomeRole
@@ -105,8 +106,13 @@ private fun openHome(context: Context) {
 
 @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
 private fun notifyUpdated(context: Context) {
-    // The launcher's own entry point; null only if the manifest lost it.
-    val open = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+    // AVIN Avant 4 fork: the manifest has no LAUNCHER category, so
+    // getLaunchIntentForPackage finds nothing; open the HOME activity explicitly.
+    val open =
+        Intent(context, MainActivity::class.java)
+            .setAction(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_HOME)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     val notifications = NotificationManagerCompat.from(context)
     notifications.createNotificationChannel(
         NotificationChannelCompat

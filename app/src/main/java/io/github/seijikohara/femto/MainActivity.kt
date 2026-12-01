@@ -67,10 +67,12 @@ import io.github.seijikohara.femto.ui.fontpicker.FontPickerSheet
 import io.github.seijikohara.femto.ui.home.HomeEvent
 import io.github.seijikohara.femto.ui.home.HomeRoute
 import io.github.seijikohara.femto.ui.home.POWER_MENU_ACTION
+import io.github.seijikohara.femto.ui.home.components.CD_CHANGER_PACKAGE
 import io.github.seijikohara.femto.ui.home.components.DockConfig
 import io.github.seijikohara.femto.ui.home.components.GlassConfig
 import io.github.seijikohara.femto.ui.home.components.MapConfig
 import io.github.seijikohara.femto.ui.home.components.PanelVisibility
+import io.github.seijikohara.femto.ui.home.components.withCdChanger
 import io.github.seijikohara.femto.ui.licenses.LicensesSheet
 import io.github.seijikohara.femto.ui.locale.resolved
 import io.github.seijikohara.femto.ui.settings.SettingsDocument
@@ -81,11 +83,20 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 class MainActivity : ComponentActivity() {
     private val appsRepository by lazy { AppsRepository(this) }
+
+    // AVIN Avant 4 fork: whether the CD changer app is installed; re-checked on package changes.
+    private fun cdChangerInstalled() =
+        appsRepository.packageChanges
+            .onStart { emit(Unit) }
+            .map { appsRepository.launcherComponentFor(CD_CHANGER_PACKAGE) != null }
+            .distinctUntilChanged()
+
     private val displayPreferences by lazy { DisplayPreferences(this) }
     private val dockPreferences by lazy { DockPreferences(this) }
     private val fontRepository by lazy { FontRepository.get(this) }
@@ -182,8 +193,9 @@ class MainActivity : ComponentActivity() {
                     dockPreferences.navHidden,
                     dockPreferences.statusOrder,
                     dockPreferences.statusHidden,
-                ) { navOrder, navHidden, statusOrder, statusHidden ->
-                    DockConfig(navOrder, navHidden, statusOrder, statusHidden)
+                    cdChangerInstalled(),
+                ) { navOrder, navHidden, statusOrder, statusHidden, cdInstalled ->
+                    DockConfig(navOrder, withCdChanger(navHidden, cdInstalled), statusOrder, statusHidden)
                 }
             }.collectAsStateWithLifecycle(initialValue = null)
             // Gate the whole dashboard on the first persisted DisplaySettings and

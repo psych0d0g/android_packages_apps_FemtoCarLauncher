@@ -59,9 +59,9 @@ These floors are the **safe default** (the `MEDIUM` UI scale), not a hard ceilin
 
 ### Launcher behavior <a id="launcher-behavior"></a>
 
-- `MainActivity`: categories `HOME` + `DEFAULT` + `LAUNCHER`, `launchMode="singleTask"`, `stateNotNeeded="true"`.
+- `MainActivity`: categories `HOME` + `DEFAULT` (AVIN Avant 4 fork: no `LAUNCHER`, so the launcher is not listed in its own drawer), `launchMode="singleTask"`, `stateNotNeeded="true"`.
 - Orientation is **not** locked — landscape head units, portrait phone mounts, and everything between must all work.
-- On a smartphone the launcher also runs as a regular app via `LAUNCHER`; default HOME is optional there — a phone is a shared, daily-use device, never assume the app owns it.
+- Upstream, on a smartphone the launcher also runs as a regular app via `LAUNCHER` (not in this fork); default HOME is optional there — a phone is a shared, daily-use device, never assume the app owns it.
 - Aftermarket AI boxes lock the default-launcher slot; the app launches via a host "boot-up app" hook (~30 s, outside the app's control). Cold start in-process is a key product metric — keep `MainActivity#onCreate` lean.
 
 ### Motion-state policy <a id="driving-lockout"></a>

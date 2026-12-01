@@ -53,6 +53,7 @@ import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.zIndex
 import com.composables.icons.lucide.Bluetooth
 import com.composables.icons.lucide.Check
+import com.composables.icons.lucide.Disc3
 import com.composables.icons.lucide.Globe
 import com.composables.icons.lucide.LayoutGrid
 import com.composables.icons.lucide.Lucide
@@ -92,7 +93,9 @@ import kotlin.math.abs
  */
 internal data class DockConfig(
     val navOrder: List<DockNavId> = DockNavId.entries,
-    val navHidden: Set<DockNavId> = emptySet(),
+    // AVIN Avant 4 fork: CD is hidden by default; MainActivity un-hides it while the
+    // CD changer app is installed, so a dock without that app never shows a dead button.
+    val navHidden: Set<DockNavId> = setOf(DockNavId.CD),
     val statusOrder: List<DockStatusId> = DockStatusId.entries,
     val statusHidden: Set<DockStatusId> = emptySet(),
 ) {
@@ -203,6 +206,16 @@ internal fun horizontalDockUsesPill(
 // exhaustive DockNavId -> NavSpec mapping (a `when` so the compiler catches a
 // destination the mapping forgets). Internal (not private) so NavSpecForTest
 // can assert the mapping directly.
+
+/** AVIN Avant 4 fork: package of the CD changer app behind the dock's CD button. */
+internal const val CD_CHANGER_PACKAGE = "io.github.psych0d0g.cdchanger"
+
+/** AVIN Avant 4 fork: the persisted hidden set, plus CD while the CD changer app is not installed. */
+internal fun withCdChanger(
+    persistedHidden: Set<DockNavId>,
+    installed: Boolean,
+): Set<DockNavId> = if (installed) persistedHidden else persistedHidden + DockNavId.CD
+
 internal data class NavSpec(
     val icon: ImageVector,
     val labelRes: Int,
@@ -212,12 +225,22 @@ internal data class NavSpec(
 internal fun navSpecFor(id: DockNavId): NavSpec =
     when (id) {
         DockNavId.PHONE -> NavSpec(Lucide.Phone, R.string.nav_phone, HomeAction.Shortcut(AppsBarShortcut.Phone))
+
         DockNavId.APPS -> NavSpec(Lucide.LayoutGrid, R.string.nav_apps, HomeAction.OpenAppDrawer)
+
         DockNavId.MUSIC -> NavSpec(Lucide.Music, R.string.nav_music, HomeAction.Shortcut(AppsBarShortcut.Music))
+
+        // AVIN Avant 4 fork: launches the CD changer app (same package launch as the music card's source icon).
+        DockNavId.CD -> NavSpec(Lucide.Disc3, R.string.nav_cd, HomeAction.LaunchMusicSource(CD_CHANGER_PACKAGE))
+
         DockNavId.NAVIGATION -> NavSpec(Lucide.Navigation, R.string.nav_navigation, HomeAction.OpenDestinations)
+
         DockNavId.BROWSER -> NavSpec(Lucide.Globe, R.string.nav_browser, HomeAction.OpenBrowser)
+
         DockNavId.ASSISTANT -> NavSpec(Lucide.Mic, R.string.nav_assistant, HomeAction.OpenAssistant)
+
         DockNavId.SETTINGS -> NavSpec(Lucide.Settings, R.string.nav_settings, HomeAction.OpenSettings)
+
         DockNavId.POWER -> NavSpec(Lucide.Power, R.string.nav_power, HomeAction.OpenPowerMenu)
     }
 

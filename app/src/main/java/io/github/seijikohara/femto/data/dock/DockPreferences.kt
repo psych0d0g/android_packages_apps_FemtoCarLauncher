@@ -18,9 +18,10 @@ import kotlin.enums.enumEntries
  * Phone / Apps / Music / Navigation / Browser / Assistant / Settings dock) —
  * [DashboardDock][io.github.seijikohara.femto.ui.home.components.DashboardDock]
  * maps each id to its icon / label / action. AVIN Avant 4 fork: POWER opens the
- * head unit's restart dialog (the unit has no physical power key).
+ * head unit's restart dialog (the unit has no physical power key). CD (next to
+ * Music) opens the CD changer app and only shows while that app is installed.
  */
-internal enum class DockNavId { PHONE, APPS, MUSIC, NAVIGATION, BROWSER, ASSISTANT, SETTINGS, POWER }
+internal enum class DockNavId { PHONE, APPS, MUSIC, CD, NAVIGATION, BROWSER, ASSISTANT, SETTINGS, POWER }
 
 /**
  * Stable identity for each dock status-cluster indicator, independent of its

@@ -28,7 +28,7 @@ import kotlin.test.assertTrue
 private const val UPSTREAM_NAV_COUNT = 7
 
 class HorizontalDockUsesPillTest {
-    private val navCount = DockNavId.entries.size
+    private val navCount = DockConfig().visibleNav.size
     private val statusCount = DockStatusId.entries.size
 
     @Test
@@ -72,7 +72,7 @@ class HorizontalDockUsesPillTest {
  * hidden under a full-width bar breaks it.
  */
 class MapCreditClearsDockTest {
-    private val navCount = DockNavId.entries.size
+    private val navCount = DockConfig().visibleNav.size
     private val statusCount = DockStatusId.entries.size
 
     @Test

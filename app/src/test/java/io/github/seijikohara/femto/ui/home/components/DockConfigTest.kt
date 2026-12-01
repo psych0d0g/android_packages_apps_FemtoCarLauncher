@@ -15,7 +15,8 @@ class DockConfigTest {
     @Test
     fun `defaults to every id in its enum's declared order with nothing hidden`() {
         val config = DockConfig()
-        assertEquals(DockNavId.entries, config.visibleNav)
+        // AVIN Avant 4 fork: CD is hidden by default (shown only while the CD changer is installed).
+        assertEquals(DockNavId.entries - DockNavId.CD, config.visibleNav)
         assertEquals(DockStatusId.entries, config.visibleStatus)
     }
 
@@ -49,6 +50,22 @@ class NavSpecForTest {
     fun `every DockNavId maps to a distinct label resource`() {
         val labels = DockNavId.entries.map { navSpecFor(it).labelRes }
         assertEquals(labels.distinct(), labels)
+    }
+
+    @Test
+    fun `CD launches the CD changer package and sits right after Music`() {
+        assertEquals(HomeAction.LaunchMusicSource(CD_CHANGER_PACKAGE), navSpecFor(DockNavId.CD).action)
+        assertEquals("io.github.psych0d0g.cdchanger", CD_CHANGER_PACKAGE)
+        assertEquals(DockNavId.MUSIC.ordinal + 1, DockNavId.CD.ordinal)
+    }
+
+    @Test
+    fun `CD shows only while the CD changer is installed`() {
+        val user = setOf(DockNavId.BROWSER)
+        assertEquals(user, withCdChanger(user, installed = true))
+        assertEquals(user + DockNavId.CD, withCdChanger(user, installed = false))
+        // A user who hid CD keeps it hidden even with the app installed.
+        assertEquals(setOf(DockNavId.CD), withCdChanger(setOf(DockNavId.CD), installed = true))
     }
 
     @Test

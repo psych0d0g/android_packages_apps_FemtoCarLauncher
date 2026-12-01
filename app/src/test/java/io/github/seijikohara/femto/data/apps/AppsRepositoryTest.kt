@@ -116,6 +116,41 @@ class AppsRepositoryTest {
             assertEquals(listOf("Good"), labels)
         }
 
+    @Test
+    fun `queryApps hides the microG settings activity and the launcher itself`() =
+        runTest {
+            installApp("com.example.keep", label = "Keep")
+            installApp(application.packageName, label = "Femto")
+            shadowOf(
+                application.packageManager,
+            ).setUnbadgedApplicationIcon("com.google.android.gms", ColorDrawable(Color.RED))
+            shadowOf(application.getSystemService(LauncherApps::class.java)).addActivity(
+                Process.myUserHandle(),
+                fakeLauncherActivityInfo(
+                    application,
+                    "com.google.android.gms",
+                    className = "org.microg.gms.ui.SettingsActivity",
+                    label = "microG Settings",
+                ),
+            )
+            // Same package, other activity: only the listed component is hidden.
+            shadowOf(application.getSystemService(LauncherApps::class.java)).addActivity(
+                Process.myUserHandle(),
+                fakeLauncherActivityInfo(
+                    application,
+                    "com.google.android.gms",
+                    className = "com.google.android.gms.Other",
+                    label = "Other",
+                ),
+            )
+            val hidden = ComponentName("com.google.android.gms", "org.microg.gms.ui.SettingsActivity")
+
+            val entries = AppsRepository(application).queryApps()
+
+            assertEquals(listOf("Keep", "Other"), entries.map { it.label })
+            assertTrue(entries.none { it.componentName == hidden })
+        }
+
     private companion object {
         val STALE_COMPONENT = ComponentName("com.example", "X")
     }

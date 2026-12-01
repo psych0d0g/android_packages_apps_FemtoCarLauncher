@@ -126,7 +126,7 @@
 
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- AVIN Avant 4 fork: no LAUNCHER category, so Femto does not list itself in its own app drawer. -->
             </intent-filter>
         </activity>
 
