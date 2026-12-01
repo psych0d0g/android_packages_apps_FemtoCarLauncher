@@ -1,9 +1,14 @@
-// AVIN Avant 4 fork: vehicle values published by the head unit's vehicle app
-// (com.avin.avant4.car) to Settings.System. Missing keys mean "not an Avant 4".
+// AVIN Avant 4 fork: vehicle values published by the head unit's vehicle app (com.avin.avant4.car).
+// Live values come from its in-memory VehicleProvider (call "get" on content://com.avin.avant4.car.vehicle,
+// change notifications on .../live); until image 22 they lived in Settings.System, which rewrote
+// settings_system.xml on the SD card all the time (device #94). The warning threshold is a real setting and
+// stays in Settings.System. No provider means "not an Avant 4".
 package io.github.seijikohara.femto.data.vehicle
 
 import android.content.ContentResolver
 import android.database.ContentObserver
+import android.net.Uri
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -73,39 +78,43 @@ internal fun parseModem(value: String?): ModemState? {
 }
 
 internal object VehicleKeys {
-    const val SUPPLY = "avant4_supply_mv"
-    const val OUTSIDE = "avant4_outside_mc"
-    const val LIGHTS = "avant4_lights"
-    const val REVERSE = "avant4_reverse"
-    const val MODEM = "avant4_modem_info"
-    const val DOORS = "avant4_doors"
+    /** In-memory provider of the vehicle app (permission com.avin.avant4.car.permission.VEHICLE_READ). */
+    val PROVIDER: Uri = Uri.parse("content://com.avin.avant4.car.vehicle")
+    val LIVE: Uri = Uri.parse("content://com.avin.avant4.car.vehicle/live")
+    const val SUPPLY = "supply_mv"
+    const val OUTSIDE = "outside_mc"
+    const val LIGHTS = "lights"
+    const val REVERSE = "reverse"
+    const val MODEM = "modem"
+    const val DOORS = "doors"
+
+    /** Real setting of the vehicle app, still in Settings.System. */
     const val SUPPLY_WARN = "avant4_supply_warn_mv"
-    val ALL = listOf(SUPPLY, OUTSIDE, LIGHTS, REVERSE, MODEM, DOORS, SUPPLY_WARN)
 }
 
-private fun ContentResolver.intOrNull(key: String): Int? =
-    Settings.System
-        .getString(this, key)
-        ?.toIntOrNull()
-        ?.takeIf { it != Int.MIN_VALUE }
+private fun Bundle.intOrNull(key: String): Int? = if (containsKey(key)) getInt(key) else null
 
-private fun ContentResolver.boolOrNull(key: String): Boolean? =
-    when (Settings.System.getString(this, key)?.toIntOrNull()) {
+private fun Bundle.boolOrNull(key: String): Boolean? =
+    when (intOrNull(key)) {
         1 -> true
         0 -> false
         else -> null
     }
 
 internal fun ContentResolver.readVehicleState(): VehicleState? {
-    if (Settings.System.getString(this, VehicleKeys.SUPPLY) == null) return null
+    val b = runCatching { call(VehicleKeys.PROVIDER, "get", null, null) }.getOrNull() ?: return null
+    if (!b.containsKey(VehicleKeys.SUPPLY) && !b.containsKey(VehicleKeys.OUTSIDE)) return null
     return VehicleState(
-        supplyMv = intOrNull(VehicleKeys.SUPPLY),
-        outsideMilliC = intOrNull(VehicleKeys.OUTSIDE),
-        lights = boolOrNull(VehicleKeys.LIGHTS),
-        reverse = boolOrNull(VehicleKeys.REVERSE),
-        modem = parseModem(Settings.System.getString(this, VehicleKeys.MODEM)),
-        doors = Doors.parse(intOrNull(VehicleKeys.DOORS)),
-        supplyWarnMv = parseSupplyWarnMv(intOrNull(VehicleKeys.SUPPLY_WARN)),
+        supplyMv = b.intOrNull(VehicleKeys.SUPPLY),
+        outsideMilliC = b.intOrNull(VehicleKeys.OUTSIDE),
+        lights = b.boolOrNull(VehicleKeys.LIGHTS),
+        reverse = b.boolOrNull(VehicleKeys.REVERSE),
+        modem = parseModem(b.getString(VehicleKeys.MODEM)?.takeIf { it.isNotEmpty() }),
+        doors = Doors.parse(b.intOrNull(VehicleKeys.DOORS)),
+        supplyWarnMv =
+            parseSupplyWarnMv(
+                Settings.System.getString(this, VehicleKeys.SUPPLY_WARN)?.toIntOrNull(),
+            ),
     )
 }
 
@@ -121,9 +130,8 @@ internal fun rememberVehicleState(): VehicleState? {
                     state = resolver.readVehicleState()
                 }
             }
-        VehicleKeys.ALL.forEach {
-            resolver.registerContentObserver(Settings.System.getUriFor(it), false, observer)
-        }
+        runCatching { resolver.registerContentObserver(VehicleKeys.LIVE, false, observer) }
+        resolver.registerContentObserver(Settings.System.getUriFor(VehicleKeys.SUPPLY_WARN), false, observer)
         onDispose { resolver.unregisterContentObserver(observer) }
     }
     return state

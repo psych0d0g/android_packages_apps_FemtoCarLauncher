@@ -8,6 +8,8 @@
         also holds the procedure for adding a permission). Comments below
         cover only manifest mechanics (e.g. optional hardware).
     -->
+    <!-- AVIN Avant 4 fork: live vehicle values from the vehicle app's in-memory provider (device #94). -->
+    <uses-permission android:name="com.avin.avant4.car.permission.VEHICLE_READ" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 

@@ -11,6 +11,7 @@ import io.github.seijikohara.femto.data.vehicle.Doors
 import io.github.seijikohara.femto.data.vehicle.VehicleKeys
 import io.github.seijikohara.femto.testfixtures.DashboardFixtures
 import io.github.seijikohara.femto.testfixtures.DashboardGeometries
+import io.github.seijikohara.femto.testfixtures.FakeVehicleProvider
 import io.github.seijikohara.femto.testfixtures.MapBackdrop
 import io.github.seijikohara.femto.testfixtures.RobolectricHaze
 import io.github.seijikohara.femto.testfixtures.ScreenshotCompareOptions
@@ -28,8 +29,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The card reads the vehicle app's Settings.System keys itself, so each case
- * seeds them and renders the whole dashboard like [DashboardScreenshotTest].
+ * The card reads the vehicle app's provider itself, so each case
+ * seeds a fake of it and renders the whole dashboard like [DashboardScreenshotTest].
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -59,14 +60,16 @@ class VehicleCardScreenshotTest {
         reverse: Boolean = false,
     ) {
         val resolver = ApplicationProvider.getApplicationContext<Context>().contentResolver
-        mapOf(
-            VehicleKeys.SUPPLY to supplyMv,
-            VehicleKeys.OUTSIDE to 7_500,
-            VehicleKeys.LIGHTS to 1,
-            VehicleKeys.REVERSE to if (reverse) 1 else 0,
-            VehicleKeys.DOORS to doors,
-        ).plus(listOfNotNull(warnMv?.let { VehicleKeys.SUPPLY_WARN to it }))
-            .forEach { (key, value) -> Settings.System.putString(resolver, key, value.toString()) }
+        FakeVehicleProvider.install(
+            mapOf(
+                VehicleKeys.SUPPLY to supplyMv,
+                VehicleKeys.OUTSIDE to 7_500,
+                VehicleKeys.LIGHTS to 1,
+                VehicleKeys.REVERSE to if (reverse) 1 else 0,
+                VehicleKeys.DOORS to doors,
+            ),
+        )
+        warnMv?.let { Settings.System.putString(resolver, VehicleKeys.SUPPLY_WARN, it.toString()) }
         captureRoboImage(
             filePath = "src/test/screenshots/vehicle-card-$name.png",
             roborazziOptions = ScreenshotCompareOptions,
