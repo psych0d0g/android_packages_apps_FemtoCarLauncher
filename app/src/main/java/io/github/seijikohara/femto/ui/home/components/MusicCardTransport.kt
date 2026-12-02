@@ -1,6 +1,7 @@
 package io.github.seijikohara.femto.ui.home.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -143,15 +145,22 @@ private fun TransportButton(
     // through the accent tint, the larger glyph, and the centre position
     // instead of a filled container (which hid the busiest centre bands).
     val width = if (primary) FemtoDimens.MusicPlayButton else FemtoDimens.MusicTransportButton
-    val corner = if (primary) 16.dp else 14.dp
+    // AVIN Avant 4 fork: Forge buttons, still unfilled enough for the spectrum: the
+    // primary action gets the accent tint (14 %) and outline, the others a faint line.
+    val shape = RoundedCornerShape(12.dp)
     val content =
         if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+    val fill = if (primary) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent
+    val line =
+        if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
     Box(
         modifier =
             Modifier
                 .height(FemtoDimens.MusicTransportButton)
                 .width(width)
-                .clip(RoundedCornerShape(corner))
+                .clip(shape)
+                .background(fill, shape)
+                .border(1.dp, line, shape)
                 .clickable(onClick = onClick)
                 .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,

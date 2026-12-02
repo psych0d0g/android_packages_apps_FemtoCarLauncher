@@ -308,7 +308,9 @@ private fun StatusIcon(
     FemtoIcon(
         imageVector = glyph,
         contentDescription = description,
-        tint = if (lit) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+        // AVIN Avant 4 fork: a live link (Bluetooth / Wi-Fi connected) lights in the accent,
+        // like the SystemUI status bar.
+        tint = if (lit) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
         modifier = Modifier.size(20.dp),
     )
 }

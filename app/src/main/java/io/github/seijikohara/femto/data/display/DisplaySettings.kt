@@ -147,7 +147,8 @@ internal const val DEFAULT_MAP_MARKER_POS = 70
 
 /** Default glass-overlay blur radius (dp) and tint opacity (absolute percent: 0 = clear, 100 = opaque). */
 internal const val DEFAULT_GLASS_BLUR_DP = 16
-internal const val DEFAULT_GLASS_TINT_SCALE = 50
+// AVIN Avant 4 fork: near-opaque dark panels like the Forge app (was 50).
+internal const val DEFAULT_GLASS_TINT_SCALE = 82
 internal const val DEFAULT_GLASS_SHADOW_ENABLED = true
 internal const val DEFAULT_GLASS_SHADOW_INTENSITY = 40
 internal const val DEFAULT_GLASS_SHADOW_SIZE_DP = 8
