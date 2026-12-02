@@ -31,6 +31,7 @@ import io.github.seijikohara.femto.data.vehicle.VehicleState
 import io.github.seijikohara.femto.ui.theme.FemtoDimens
 import io.github.seijikohara.femto.ui.theme.FemtoIcon
 import io.github.seijikohara.femto.ui.theme.bigNumber
+import io.github.seijikohara.femto.ui.theme.glanceValue
 import io.github.seijikohara.femto.ui.theme.glanceCaption
 import io.github.seijikohara.femto.ui.theme.normalWeight
 import java.util.Locale
@@ -143,7 +144,8 @@ private fun VehicleRow(
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.glanceCaption(),
+            // AVIN Avant 4 fork: values in the monospace value face (Type.kt ValueFontFamily).
+            style = MaterialTheme.typography.glanceValue(),
             color = if (warn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )

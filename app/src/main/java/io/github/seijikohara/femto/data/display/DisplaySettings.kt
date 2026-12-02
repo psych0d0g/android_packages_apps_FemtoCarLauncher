@@ -327,7 +327,8 @@ internal data class DisplaySettings(
                 mapTerrain = false,
                 glassBlurRadius = DEFAULT_GLASS_BLUR_DP,
                 glassTintScale = DEFAULT_GLASS_TINT_SCALE,
-                glassShowBorder = false,
+                // AVIN Avant 4 fork: hairline on by default (Forge panels have one).
+                glassShowBorder = true,
                 glassShadowEnabled = DEFAULT_GLASS_SHADOW_ENABLED,
                 glassShadowIntensity = DEFAULT_GLASS_SHADOW_INTENSITY,
                 glassShadowSizeDp = DEFAULT_GLASS_SHADOW_SIZE_DP,

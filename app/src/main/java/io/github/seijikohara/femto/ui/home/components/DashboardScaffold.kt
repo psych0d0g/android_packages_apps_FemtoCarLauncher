@@ -49,6 +49,7 @@ import io.github.seijikohara.femto.data.display.DockPosition
 import io.github.seijikohara.femto.data.display.DockWidth
 import io.github.seijikohara.femto.data.display.DriverSide
 import io.github.seijikohara.femto.data.display.MotionTier
+import io.github.seijikohara.femto.data.dock.DockNavId
 import io.github.seijikohara.femto.data.music.MusicCardState
 import io.github.seijikohara.femto.data.places.PlaceTarget
 import io.github.seijikohara.femto.data.vehicle.rememberVehicleState
@@ -581,7 +582,7 @@ private fun DashboardContent(
         dockWidth = dockWidth,
         hazeState = hazeState,
         glassConfig = glassConfig,
-        dockConfig = dockConfig,
+        dockConfig = dockConfig.copy(activeNav = activeDockNav(uiState.musicState)),
         motionTier = motionTier,
         updateBadge = uiState.updateBadge,
         modifier =
@@ -1550,4 +1551,14 @@ private fun DashboardScaffoldDateOnlyPortraitPreview() {
             calendarDateOnly = true,
         )
     }
+}
+
+/**
+ * AVIN Avant 4 fork: the dock button of the playing source — CD for the CD changer
+ * app, MUSIC for any other player; null while nothing plays.
+ */
+internal fun activeDockNav(musicState: MusicCardState): DockNavId? {
+    val nowPlaying = (musicState as? MusicCardState.Playing)?.nowPlaying ?: return null
+    if (!nowPlaying.isPlaying) return null
+    return if (nowPlaying.packageName == CD_CHANGER_PACKAGE) DockNavId.CD else DockNavId.MUSIC
 }

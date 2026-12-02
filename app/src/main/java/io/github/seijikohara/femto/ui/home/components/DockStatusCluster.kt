@@ -52,7 +52,7 @@ import io.github.seijikohara.femto.data.vehicle.rememberVehicleState
 import io.github.seijikohara.femto.ui.home.HomeAction
 import io.github.seijikohara.femto.ui.theme.FemtoIcon
 import io.github.seijikohara.femto.ui.theme.Motion
-import io.github.seijikohara.femto.ui.theme.glanceCaption
+import io.github.seijikohara.femto.ui.theme.glanceValue
 
 @Composable
 internal fun StatusCluster(
@@ -346,7 +346,7 @@ private fun GpsIndicator(
         )
         Text(
             text = stringResource(R.string.status_gps_satellites, count),
-            style = MaterialTheme.typography.glanceCaption(),
+            style = MaterialTheme.typography.glanceValue(),
             color = tint,
             maxLines = 1,
         )
@@ -383,7 +383,7 @@ private fun BatteryIndicator(
             // Render an em-dash while the percent is unknown (cold start / battery-less
             // unit) so the cluster never reads as a dead 0% battery.
             text = if (pct == null) "—" else stringResource(R.string.battery_percent, pct),
-            style = MaterialTheme.typography.glanceCaption(),
+            style = MaterialTheme.typography.glanceValue(),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
@@ -448,7 +448,7 @@ private fun ModemIndicator(
         )
         Text(
             text = type.ifEmpty { "—" },
-            style = MaterialTheme.typography.glanceCaption(),
+            style = MaterialTheme.typography.glanceValue(),
             color = tint,
             maxLines = 1,
         )
@@ -473,7 +473,7 @@ private fun SupplyIndicator(
     )
     Text(
         text = formatSupply(supplyMv),
-        style = MaterialTheme.typography.glanceCaption(),
+        style = MaterialTheme.typography.glanceValue(),
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
     )

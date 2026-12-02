@@ -2,6 +2,7 @@ package io.github.seijikohara.femto.ui.home.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -98,6 +99,10 @@ internal data class DockConfig(
     val navHidden: Set<DockNavId> = setOf(DockNavId.CD),
     val statusOrder: List<DockStatusId> = DockStatusId.entries,
     val statusHidden: Set<DockStatusId> = emptySet(),
+    // AVIN Avant 4 fork: the nav button of the app whose media session is playing
+    // (CD changer -> CD, any other player -> MUSIC); drawn in the accent like the
+    // active quick-settings tile. Null: no button highlighted.
+    val activeNav: DockNavId? = null,
 ) {
     /** [navOrder] with [navHidden] filtered out — the buttons the dock actually renders. */
     val visibleNav: List<DockNavId> get() = navOrder.filterNot { it in navHidden }
@@ -396,6 +401,7 @@ private fun HorizontalDock(
                         key(id) {
                             EditableNavButton(
                                 id = id,
+                                active = id == dockConfig.activeNav,
                                 onAction = onAction,
                                 onEnterEdit = { editing = true },
                                 modifier = Modifier.padding(horizontal = FemtoDimens.DockButtonMargin),
@@ -450,6 +456,7 @@ private fun HorizontalDock(
                                 key(id) {
                                     EditableNavButton(
                                         id = id,
+                                        active = id == dockConfig.activeNav,
                                         onAction = onAction,
                                         onEnterEdit = { editing = true },
                                         modifier = Modifier.weight(1f),
@@ -580,6 +587,7 @@ private fun VerticalDock(
                             key(id) {
                                 EditableNavButton(
                                     id = id,
+                                    active = id == dockConfig.activeNav,
                                     onAction = onAction,
                                     onEnterEdit = { editing = true },
                                     modifier = Modifier.weight(1f),
@@ -628,6 +636,11 @@ private fun VerticalDockDivider(modifier: Modifier = Modifier) =
                 .width(FemtoDividerLength),
     )
 
+// AVIN Avant 4 fork: nav button corner and the active tint (primary at 14 %, as the
+// SystemUI quick-settings tiles and the Forge app's selected state).
+private val NavButtonShape = RoundedCornerShape(12.dp)
+private const val ACTIVE_TINT_ALPHA = 0.14f
+
 @Composable
 private fun NavButton(
     icon: ImageVector,
@@ -643,14 +656,24 @@ private fun NavButton(
     updateBadge: Boolean = false,
     // A long-press-triggered popup (the dock's edit menu) anchored to this same Box.
     menu: @Composable () -> Unit = {},
+    // AVIN Avant 4 fork: accent tint, outline and glyph (Forge "selected" look).
+    active: Boolean = false,
 ) = Box(
     // The minimum floor keeps every tap target legal in both orientations; the
     // hosting bar / rail stretches the free axis through the weight.
     modifier =
         modifier
             .defaultMinSize(minWidth = FemtoDimens.MinTouchTarget, minHeight = FemtoDimens.MinTouchTarget)
-            .clip(RoundedCornerShape(14.dp))
-            .combinedClickable(onLongClick = onLongClick, onLongClickLabel = onLongClickLabel, onClick = onClick)
+            .clip(NavButtonShape)
+            .then(
+                if (active) {
+                    Modifier
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = ACTIVE_TINT_ALPHA), NavButtonShape)
+                        .border(1.dp, MaterialTheme.colorScheme.primary, NavButtonShape)
+                } else {
+                    Modifier
+                },
+            ).combinedClickable(onLongClick = onLongClick, onLongClickLabel = onLongClickLabel, onClick = onClick)
             .semantics { contentDescription = description },
     contentAlignment = Alignment.Center,
 ) {
@@ -658,7 +681,7 @@ private fun NavButton(
         FemtoIcon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(26.dp),
         )
     }
@@ -681,6 +704,7 @@ private fun NavButton(
 @Composable
 private fun EditableNavButton(
     id: DockNavId,
+    active: Boolean = false,
     onAction: (HomeAction) -> Unit,
     onEnterEdit: () -> Unit,
     modifier: Modifier = Modifier,
@@ -697,6 +721,7 @@ private fun EditableNavButton(
         // The update is offered in Settings (its Updates section), so the dot
         // marks the button that leads there.
         updateBadge = updateBadge && id == DockNavId.SETTINGS,
+        active = active,
     )
 }
 

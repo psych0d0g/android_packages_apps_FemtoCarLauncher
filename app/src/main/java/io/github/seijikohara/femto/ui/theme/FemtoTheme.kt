@@ -4,7 +4,9 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -17,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.materialkolor.rememberDynamicColorScheme
 import io.github.seijikohara.femto.data.display.AccentColor
 import io.github.seijikohara.femto.data.display.UiScale
@@ -108,10 +111,22 @@ fun FemtoTheme(
                 FemtoWeights.of(fontWeightStep),
                 fontLetterSpacingCentiEm / CENTI_EM_PER_EM,
             ),
+            shapes = FemtoShapes,
             content = content,
         )
     }
 }
+
+// AVIN Avant 4 fork: corner radii of the Forge DSP / CD changer apps and the
+// SystemUI overlay (panels 12 dp, controls 8 dp) instead of the M3 defaults
+// (large 16, extraLarge 28): the glass panels use shapes.large.
+private val FemtoShapes =
+    Shapes(
+        small = RoundedCornerShape(8.dp),
+        medium = RoundedCornerShape(10.dp),
+        large = RoundedCornerShape(12.dp),
+        extraLarge = RoundedCornerShape(16.dp),
+    )
 
 // fontLetterSpacingCentiEm arrives in centi-em (hundredths of an em); Compose's
 // letterSpacing wants a plain em fraction, so convert by dividing by this.

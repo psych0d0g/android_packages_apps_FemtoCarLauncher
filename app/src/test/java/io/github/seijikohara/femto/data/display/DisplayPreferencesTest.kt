@@ -152,22 +152,23 @@ class DisplayPreferencesTest {
             store.resetToDefaults()
 
             // Defaults: with no glass-chrome keys written the read path falls back to
-            // border off / shadow on at the shared intensity / size constants.
+            // border on (AVIN Avant 4 fork default) / shadow on at the shared intensity /
+            // size constants.
             store.settings.first().let { s ->
-                assertFalse(s.glassShowBorder)
+                assertTrue(s.glassShowBorder)
                 assertTrue(s.glassShadowEnabled)
                 assertEquals(DEFAULT_GLASS_SHADOW_INTENSITY, s.glassShadowIntensity)
                 assertEquals(DEFAULT_GLASS_SHADOW_SIZE_DP, s.glassShadowSizeDp)
             }
 
-            // Round-trip: move each toggle off its default (border on, shadow off)
+            // Round-trip: move each toggle off its default (border off, shadow off)
             // and write non-default intensity / size.
-            store.setGlassShowBorder(true)
+            store.setGlassShowBorder(false)
             store.setGlassShadowEnabled(false)
             store.setGlassShadowIntensity(70)
             store.setGlassShadowSizeDp(16)
             store.settings.first().let { s ->
-                assertTrue(s.glassShowBorder)
+                assertFalse(s.glassShowBorder)
                 assertFalse(s.glassShadowEnabled)
                 assertEquals(70, s.glassShadowIntensity)
                 assertEquals(16, s.glassShadowSizeDp)
