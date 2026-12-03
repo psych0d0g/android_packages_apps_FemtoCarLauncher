@@ -145,14 +145,13 @@ private fun TransportButton(
     // through the accent tint, the larger glyph, and the centre position
     // instead of a filled container (which hid the busiest centre bands).
     val width = if (primary) FemtoDimens.MusicPlayButton else FemtoDimens.MusicTransportButton
-    // AVIN Avant 4 fork: Forge buttons, still unfilled enough for the spectrum: the
-    // primary action gets the accent tint (14 %) and outline, the others a faint line.
+    // AVIN Avant 4 fork: Forge buttons: play filled in the accent with dark ink, the
+    // others raised (5.5 %) with a faint line.
     val shape = RoundedCornerShape(12.dp)
     val content =
-        if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-    val fill = if (primary) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent
-    val line =
-        if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+        if (primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val fill = if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.055f)
+    val line = if (primary) Color.Transparent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
     Box(
         modifier =
             Modifier

@@ -196,6 +196,10 @@ internal val ValueFontFamily: FontFamily = FontFamily.Monospace
 // uppercase panel headings (0.08 em).
 private const val SECTION_LABEL_TRACKING_EM = 0.08f
 
+// AVIN Avant 4 fork: the system monospace (Droid Sans Mono) runs wide; tighten it
+// towards the Forge app's JetBrains Mono look.
+private const val VALUE_TRACKING_EM = -0.06f
+
 /**
  * Return the shared big-number display style used for the calendar big-day and
  * the weather big-temperature anchors. Derived from [Typography.displayLarge]
@@ -221,6 +225,7 @@ internal fun Typography.bigNumber(
         lineHeight = (size.value * 0.92f).sp,
         fontFeatureSettings = TabularFigures,
         fontFamily = ValueFontFamily,
+        letterSpacing = VALUE_TRACKING_EM.em,
     )
 
 /**
@@ -237,6 +242,7 @@ internal fun Typography.heroNumeral(weight: FontWeight = strongWeight): TextStyl
         lineHeight = FemtoDimens.Text4Xl,
         fontFeatureSettings = TabularFigures,
         fontFamily = ValueFontFamily,
+        letterSpacing = VALUE_TRACKING_EM.em,
     )
 
 /**
@@ -251,6 +257,7 @@ internal fun Typography.glanceMetric(): TextStyle =
         fontWeight = strongWeight,
         fontFeatureSettings = TabularFigures,
         fontFamily = ValueFontFamily,
+        letterSpacing = VALUE_TRACKING_EM.em,
     )
 
 /**
@@ -270,7 +277,7 @@ internal fun Typography.unitLabel(): TextStyle = labelSmall.copy(fontWeight = st
  * titleLarge's own weight). Named here rather than copied inline at the call
  * site (design rule: no ad-hoc TextStyle literals in components).
  */
-internal fun Typography.panelMetric(): TextStyle = titleLarge.copy(fontWeight = strongWeight, fontFamily = ValueFontFamily)
+internal fun Typography.panelMetric(): TextStyle = titleLarge.copy(fontWeight = strongWeight, fontFamily = ValueFontFamily, letterSpacing = VALUE_TRACKING_EM.em)
 
 /**
  * Return body text relaxed to the [FemtoDimens.GlanceTextSize] glance floor for
@@ -322,7 +329,13 @@ internal fun Typography.glanceCaption(
  */
 // AVIN Avant 4 fork: a measured value at glance-caption size (vehicle rows, dock
 // status values) in the monospace value face.
-internal fun Typography.glanceValue(): TextStyle = glanceCaption().copy(fontFamily = ValueFontFamily)
+internal fun Typography.glanceValue(): TextStyle = glanceCaption().copy(fontFamily = ValueFontFamily, letterSpacing = VALUE_TRACKING_EM.em)
+
+// AVIN Avant 4 fork: vehicle card rows (label / value) one step up from the glance
+// caption, as in the Forge app's value rows.
+internal fun Typography.vehicleRowLabel(): TextStyle = bodyMedium
+internal fun Typography.vehicleRowValue(): TextStyle =
+    bodyLarge.copy(fontFamily = ValueFontFamily, letterSpacing = VALUE_TRACKING_EM.em, fontFeatureSettings = TabularFigures)
 
 internal fun Typography.progressCaption(): TextStyle =
     labelMedium.copy(
@@ -330,6 +343,7 @@ internal fun Typography.progressCaption(): TextStyle =
         fontWeight = strongWeight,
         fontFeatureSettings = TabularFigures,
         fontFamily = ValueFontFamily,
+        letterSpacing = VALUE_TRACKING_EM.em,
     )
 
 /**

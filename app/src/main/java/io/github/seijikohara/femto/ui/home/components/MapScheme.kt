@@ -143,12 +143,15 @@ internal fun accentMapColors(isDark: Boolean): AccentMapColors =
         AccentMapColors(
             background = MaterialTheme.colorScheme.surface.toCssHex(),
             water = MaterialTheme.colorScheme.primaryContainer.toCssHex(),
-            land = MaterialTheme.colorScheme.surfaceContainerLow.toCssHex(),
-            roadMajor = MaterialTheme.colorScheme.onSurfaceVariant.toCssHex(),
-            roadMinor = MaterialTheme.colorScheme.outline.toCssHex(),
-            roadCasing = MaterialTheme.colorScheme.surfaceContainer.toCssHex(),
-            building = MaterialTheme.colorScheme.surfaceContainerHigh.toCssHex(),
-            label = MaterialTheme.colorScheme.onSurface.toCssHex(),
+            // AVIN Avant 4 fork: the Forge night map: ground, buildings and roads in
+            // the dark container steps (roads one step above the blocks), muted labels,
+            // so the panels and the accent (position, route) carry the picture.
+            land = MaterialTheme.colorScheme.surfaceContainerLowest.toCssHex(),
+            roadMajor = MaterialTheme.colorScheme.surfaceContainerHighest.toCssHex(),
+            roadMinor = MaterialTheme.colorScheme.surfaceContainerHigh.toCssHex(),
+            roadCasing = MaterialTheme.colorScheme.surface.toCssHex(),
+            building = MaterialTheme.colorScheme.surfaceContainerLow.toCssHex(),
+            label = MaterialTheme.colorScheme.onSurfaceVariant.toCssHex(),
         )
     } else {
         AccentMapColors(

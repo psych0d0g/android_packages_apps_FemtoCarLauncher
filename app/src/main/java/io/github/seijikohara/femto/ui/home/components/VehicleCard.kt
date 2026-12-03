@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,7 +23,6 @@ import com.composables.icons.lucide.ArrowDown
 import com.composables.icons.lucide.Lightbulb
 import com.composables.icons.lucide.LightbulbOff
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Thermometer
 import com.composables.icons.lucide.Zap
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.rememberHazeState
@@ -31,9 +31,10 @@ import io.github.seijikohara.femto.data.vehicle.VehicleState
 import io.github.seijikohara.femto.ui.theme.FemtoDimens
 import io.github.seijikohara.femto.ui.theme.FemtoIcon
 import io.github.seijikohara.femto.ui.theme.bigNumber
-import io.github.seijikohara.femto.ui.theme.glanceValue
-import io.github.seijikohara.femto.ui.theme.glanceCaption
+import io.github.seijikohara.femto.ui.theme.eyebrow
 import io.github.seijikohara.femto.ui.theme.normalWeight
+import io.github.seijikohara.femto.ui.theme.vehicleRowLabel
+import io.github.seijikohara.femto.ui.theme.vehicleRowValue
 import java.util.Locale
 
 internal fun formatOutside(milliC: Int?): String =
@@ -73,25 +74,24 @@ private fun VehicleValues(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(FemtoDimens.CardSectionGapCompact),
     ) {
+        // AVIN Avant 4 fork: Forge layout: eyebrow, hero value, divider, value rows.
+        Text(
+            text = stringResource(R.string.vehicle_outside_eyebrow),
+            style = MaterialTheme.typography.eyebrow(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
         // Hero: outside temperature, the value a driver glances for.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            FemtoIcon(
-                imageVector = Lucide.Thermometer,
-                contentDescription = stringResource(R.string.vehicle_outside),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(28.dp),
-            )
-            Text(
-                text = formatOutside(state.outsideMilliC),
-                style = MaterialTheme.typography.bigNumber(
-                    size = FemtoDimens.Text3Xl,
-                    weight = MaterialTheme.typography.normalWeight,
-                ),
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.padding(start = 8.dp),
-            )
-        }
+        Text(
+            text = formatOutside(state.outsideMilliC),
+            style = MaterialTheme.typography.bigNumber(
+                size = FemtoDimens.Text3Xl,
+                weight = MaterialTheme.typography.normalWeight,
+            ),
+            maxLines = 1,
+            softWrap = false,
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f))
         VehicleRow(
             icon = Lucide.Zap,
             label = stringResource(R.string.vehicle_supply),
@@ -133,11 +133,11 @@ private fun VehicleRow(
             imageVector = icon,
             contentDescription = null,
             tint = if (warn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(18.dp),
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.glanceCaption(),
+            style = MaterialTheme.typography.vehicleRowLabel(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 8.dp).weight(1f),
             maxLines = 1,
@@ -145,7 +145,7 @@ private fun VehicleRow(
         Text(
             text = value,
             // AVIN Avant 4 fork: values in the monospace value face (Type.kt ValueFontFamily).
-            style = MaterialTheme.typography.glanceValue(),
+            style = MaterialTheme.typography.vehicleRowValue(),
             color = if (warn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )

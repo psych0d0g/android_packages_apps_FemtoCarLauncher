@@ -646,6 +646,8 @@
     <string name="vehicle_on">on</string>
     <string name="vehicle_off">off</string>
     <string name="vehicle_engaged">engaged</string>
+    <!-- AVIN Avant 4 fork: vehicle card eyebrow (Forge-style section label). -->
+    <string name="vehicle_outside_eyebrow">OUTSIDE</string>
     <string name="vehicle_outside">Outside temperature</string>
     <string name="vehicle_doors">Doors</string>
     <string name="vehicle_doors_closed">all closed</string>

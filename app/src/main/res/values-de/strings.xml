@@ -1,14 +1,653 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- AVIN Avant 4 fork: German strings for the vehicle additions only. -->
 <resources>
+    <string name="app_name">Femto Car Launcher</string>
+    <string name="music_listener_label">Femto Musiksitzungs-Listener</string>
+
+    <!-- Map panel -->
+    <string name="map_unavailable">Karte nicht verfügbar</string>
+    <string name="map_permission_cta">Standortzugriff erlauben, um Karte und Overlays zu aktivieren.</string>
+    <string name="map_live_renderer_gone">Live-Karte angehalten</string>
+    <string name="map_live_renderer_gone_hint">Der Karten-Renderer stürzt auf diesem Gerät immer wieder ab. In den Einstellungen den Kartenanbieter auf OpenStreetMap umstellen.</string>
+    <string name="map_live_init_failed">Live-Karte startet nicht</string>
+    <string name="map_live_init_failed_hint">Dieses Gerät kann die Live-Karte nicht darstellen. In den Einstellungen den Kartenanbieter auf OpenStreetMap umstellen.</string>
+    <string name="map_live_data_unavailable">Kartendaten laden nicht</string>
+    <string name="map_live_data_unavailable_hint">Die Karte lädt von selbst neu, sobald die Daten wieder erreichbar sind.</string>
+    <string name="map_live_data_refused">Kartenserver lehnt die Karte ab</string>
+    <string name="map_live_data_refused_hint">Der Kartenserver hat die Anfragen der Karte abgewiesen. Falls ein eigener Tile-Host unter Einstellungen → Karte eingetragen ist, Adresse prüfen oder „Standard verwenden“ wählen. Sonst später erneut versuchen.</string>
+    <string name="map_googlemaps_no_key">Google Maps braucht einen API-Schlüssel</string>
+    <string name="map_googlemaps_no_key_hint">API-Schlüssel für Google Maps unter Einstellungen → Karte eintragen, um die Karte anzuzeigen.</string>
+    <string name="map_googlemaps_failed">Google Maps lädt nicht</string>
+    <string name="map_googlemaps_failed_hint">Prüfen: API-Schlüssel gültig und nicht abgelaufen, Maps JavaScript API aktiviert, Schlüssel für diese App zugelassen, Gerät online. Der Kartenanbieter lässt sich unter Einstellungen → Karte ändern.</string>
+    <string name="map_custom_style_failed">Eigener Kartenstil lädt nicht</string>
+    <string name="map_custom_style_failed_hint">Style-URL unter Einstellungen → Darstellung → Kartenfarbe prüfen oder löschen, um zum Akzent-Schema zurückzukehren.</string>
+    <string name="calendar_query_failed">Kalender konnte nicht gelesen werden</string>
+    <string name="font_download_failed">Download fehlgeschlagen — zum Wiederholen tippen</string>
+    <string name="map_attribution">© OpenStreetMap · OpenMapTiles · OpenFreeMap</string>
+    <string name="map_attribution_terrain">Gelände © Mapterhorn</string>
+    <!-- Accessibility label of the map and weather credits' tap target. -->
+    <string name="attribution_open_licenses">Open-Source-Lizenzen und Quellenangaben</string>
+    <string name="map_compass_desc">Nordausrichtung umschalten</string>
+    <string name="map_recenter_desc">Zur aktuellen Position zurück</string>
+    <string name="map_zoom_in_desc">Vergrößern</string>
+    <string name="map_zoom_out_desc">Verkleinern</string>
+
+    <!-- Speed overlay -->
+    <string name="speed_reset_trip">Fahrt zurücksetzen</string>
+    <!-- Key of the trip-start cell in the speed overlay, sitting over the
+         start timestamp (see SinceCell). -->
+    <string name="speed_trip_since_label">SEIT</string>
+    <string name="speed_expand_trip">Fahrt-Überflug öffnen</string>
+    <string name="trip_viz_empty">Noch keine Fahrten aufgezeichnet</string>
+    <string name="trip_viz_preparing">Überflug wird vorbereitet…</string>
+    <string name="trip_viz_current">Aktuelle Fahrt</string>
+    <plurals name="trip_viz_point_count">
+        <item quantity="one">%1$d Punkt</item>
+        <item quantity="other">%1$d Punkte</item>
+    </plurals>
+    <string name="trip_viz_duration">DAUER</string>
+    <string name="trip_viz_max_speed">MAX</string>
+    <string name="trip_viz_altitude">HÖHE</string>
+    <!-- Altitude envelope, lowest to highest (en dash), e.g. "12–348". -->
+    <string name="trip_viz_altitude_range">%1$d–%2$d</string>
+    <string name="trip_viz_play">Überflug abspielen</string>
+    <string name="trip_viz_pause">Überflug pausieren</string>
+    <string name="trip_viz_replay">Von vorn abspielen</string>
+    <string name="trip_viz_scrub">Im Überflug spulen</string>
+    <string name="trip_viz_duration_hm">%1$d h %2$d min</string>
+    <string name="trip_viz_duration_ms">%1$d min %2$d s</string>
+    <string name="trip_viz_duration_s">%1$d s</string>
+    <string name="speed_altitude">HÖHE %1$d</string>
+    <string name="speed_metric_distance">STRECKE</string>
+    <string name="speed_metric_avg">Ø</string>
+
+    <!-- Weather curve axis label for the first (current) hour. -->
+    <string name="weather_curve_now">Jetzt</string>
+    <!-- Today's high/low beside the hero temperature. -->
+    <string name="weather_high_low">MAX %1$d° · MIN %2$d°</string>
+    <!-- Precipitation nowcast, derived from the hourly forecast. -->
+    <string name="weather_nowcast_rain_now">Es regnet</string>
+    <string name="weather_nowcast_rain_at">Regen gegen %1$s</string>
+    <string name="weather_nowcast_snow_now">Es schneit</string>
+    <string name="weather_nowcast_snow_at">Schnee gegen %1$s</string>
+    <!-- Nowcast + probability, joined as one localizable line. -->
+    <string name="weather_nowcast_probability">%1$s · %2$d%%</string>
+    <!-- Accessibility summary of the 24 h temperature curve. -->
+    <string name="weather_curve_summary">24-Stunden-Temperatur zwischen %1$d° und %2$d°</string>
+    <!-- Metric tile headers. -->
+    <string name="weather_metric_uv">UV</string>
+    <string name="weather_tile_sun">SONNE</string>
+
+    <!-- Calendar card -->
+    <string name="calendar_title">Kalender</string>
+    <string name="calendar_permission_denied">Kalenderzugriff nicht erteilt</string>
+    <string name="calendar_all_day">Ganztägig</string>
+    <string name="calendar_open_app">Kalender öffnen</string>
+    <string name="calendar_no_events">Keine Termine</string>
+
+    <!-- Weather card -->
+    <string name="weather_title">Wetter</string>
+    <string name="weather_unavailable">Wetter nicht verfügbar</string>
+    <string name="weather_open_app">Wetter öffnen</string>
+    <!-- Shown on the weather card when the data is stale (a refresh outage); %1$s is the local fetch time. -->
+    <string name="weather_as_of">Stand %1$s</string>
+    <!-- Chance of precipitation in the hour ahead (rain or snow), shown on the
+         compact card. Kept to the same short uppercase form as the metrics
+         beside it. -->
+    <string name="weather_metric_precip">NIEDERSCHL.</string>
+    <!-- Shown in the PRECIP slot when the forecast amount is below the dry
+         threshold (precipitationDryThresholdMm), not when it rounds to zero. -->
+    <string name="weather_precip_none">Keiner</string>
+    <string name="weather_metric_wind">WIND</string>
+    <string name="weather_metric_humidity">FEUCHTE</string>
+    <string name="weather_cond_sunny">Sonnig</string>
+    <string name="weather_cond_partly_cloudy">Teils bewölkt</string>
+    <string name="weather_cond_cloudy">Bewölkt</string>
+    <string name="weather_cond_fog">Nebel</string>
+    <string name="weather_cond_drizzle">Nieselregen</string>
+    <string name="weather_cond_rain">Regen</string>
+    <string name="weather_cond_freezing_rain">Gefrierender Regen</string>
+    <string name="weather_cond_snow">Schnee</string>
+    <string name="weather_cond_snow_grains">Schneegriesel</string>
+    <string name="weather_cond_rain_showers">Regenschauer</string>
+    <string name="weather_cond_snow_showers">Schneeschauer</string>
+    <string name="weather_cond_thunderstorm">Gewitter</string>
+    <!-- MET sent no symbol, or one this build does not recognise. Non-empty on
+         purpose: this label is both the panel hero's visible caption AND the
+         accessible name for every condition glyph (the panel hero icon is
+         decorative and defers to this text), so an empty value leaves a blank
+         gap on screen and an unnamed node for a screen reader. -->
+    <string name="weather_cond_unknown">Wetterlage unbekannt</string>
+    <!-- CC BY 4.0 attribution required by the MET Norway terms of service; the
+         licence asks that adaptations be indicated, and the charts are derived
+         renderings of the feed. -->
+    <string name="weather_attribution">Wetterdaten von MET Norway (CC BY 4.0), von der App als Diagramm aufbereitet</string>
+
+    <!-- Maximize panels (calendar / weather) -->
+    <string name="panel_collapse">Einklappen</string>
+    <string name="calendar_expand">Kalender im Vollbild öffnen</string>
+    <string name="weather_expand">Wetter im Vollbild öffnen</string>
+
+    <!-- Music card -->
+    <string name="music_connect_cta">Tippen, um einen Player zu verbinden</string>
+    <string name="music_connect_hint">Benachrichtigungszugriff erteilen, dann erscheint deine Musik hier und ist vom Dashboard aus steuerbar.</string>
+    <string name="music_nothing_playing">Nichts läuft</string>
+    <string name="music_nothing_hint">Tippen, um die Wiedergabe fortzusetzen, oder die Musik-App öffnen.</string>
+    <string name="music_skip_previous">Zurück</string>
+    <string name="music_play_pause">Wiedergabe / Pause</string>
+    <string name="music_skip_next">Weiter</string>
+    <string name="music_open_source">%1$s öffnen</string>
+    <string name="music_expand_player">Player im Vollbild öffnen</string>
+    <string name="music_expand_player_header">Den Player im Vollbild öffnen</string>
+    <string name="music_collapse_player">Player einklappen</string>
+    <string name="music_seek">Spulen</string>
+    <string name="music_shuffle">Zufall</string>
+    <string name="music_repeat">Wiederholen</string>
+    <string name="music_playing_next">Als Nächstes</string>
+
+    <!-- Video window (issue #390). The hidden-picture line must never suggest
+         that the gate makes watching legal or safe; it says only what the
+         window does. -->
+    <string name="video_title">Video</string>
+    <string name="video_pick">Video auswählen</string>
+    <string name="video_pick_another">Anderes Video auswählen</string>
+    <string name="video_picture_hidden_playing">Bild während der Fahrt ausgeblendet · Ton läuft weiter</string>
+    <string name="video_picture_hidden_paused">Bild während der Fahrt ausgeblendet</string>
+    <string name="video_play">Wiedergabe</string>
+    <string name="video_pause">Pause</string>
+    <string name="video_expand">Videoplayer öffnen</string>
+    <string name="video_close">Videofenster schließen</string>
+    <string name="video_file_unavailable">Die gewählte Datei lässt sich nicht öffnen. Bitte erneut auswählen.</string>
+    <string name="video_pick_failed">Die App konnte den Zugriff auf diese Datei nicht behalten. Bitte eine andere wählen.</string>
+
+    <!-- Dashboard footer: navigation -->
+    <string name="nav_phone">Telefon</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_music">Musik</string>
+    <string name="nav_navigation">Navigation</string>
+    <string name="nav_browser">Browser</string>
+    <string name="nav_assistant">Assistent</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_power">Neustart</string>
+    <string name="nav_cd">CD</string>
+
+    <!-- Destination panel (the dock's Navigation button) -->
+    <string name="destination_title">Ziel</string>
+    <string name="destination_open_maps">Karten-App öffnen</string>
+    <string name="destination_query_hint">Ort oder Adresse suchen</string>
+    <string name="destination_navigate">Navigieren</string>
+    <string name="destination_save_query">Speichern</string>
+    <string name="destination_save_location">Aktuellen Standort speichern</string>
+    <!-- Shown under the disabled text field while the vehicle moves. -->
+    <string name="destination_moving_hint">Eingabe nur im Stand möglich. Sprache und gespeicherte Orte gehen jetzt.</string>
+    <string name="destination_saved_places">Gespeicherte Orte</string>
+    <string name="destination_no_saved_places">Noch keine gespeicherten Orte. Im Stand eine Suche oder den aktuellen Standort speichern.</string>
+    <!-- %1$s = the saved place's label -->
+    <string name="destination_delete_place">%1$s löschen</string>
+
+    <!-- Shared edit-mode "Done" affordance (drawer pinned dock + dashboard dock nav). -->
+    <string name="edit_done">Fertig</string>
+    <!-- Dashboard footer: long-press edit menu (nav buttons and status icons share it) -->
+    <string name="dock_hide">Ausblenden</string>
+    <!-- Accessibility label for the long press that OPENS the edit menu (move/hide/reset);
+         a menu-item label like "Hide" would misdescribe the action itself. -->
+    <string name="dock_edit">Dock bearbeiten</string>
+    <!-- Move labels for a vertical rail dock (left/right edge), where a -1/+1 reorder
+         moves the item up/down rather than left/right; drawer_move_left / drawer_move_right
+         cover the horizontal case. -->
+    <string name="dock_move_up">Nach oben</string>
+    <string name="dock_move_down">Nach unten</string>
+    <!-- Accessibility label of the update dot, on the dock's Settings button and on the
+         Updates entry of the Settings category list, while an update is on offer. -->
+    <string name="update_available">Update verfügbar</string>
+    <!-- The dashboard's update prompt, asked once per version while parked -->
+    <string name="update_prompt_title">Update verfügbar</string>
+    <!-- %1$s = the offered version name, %2$s = its download size, e.g. "45.3 MB" -->
+    <string name="update_prompt_text">Version %1$s (%2$s) ist verfügbar. Jetzt aktualisieren?</string>
+    <string name="update_prompt_later">Später</string>
+    <string name="update_prompt_update">Aktualisieren</string>
+
+    <!-- Dashboard footer: status cluster -->
+    <string name="status_cellular_connected">Mobilfunk verbunden</string>
+    <string name="status_cellular_disconnected">Mobilfunk getrennt</string>
+    <string name="status_wifi_connected">WLAN verbunden</string>
+    <string name="status_wifi_disconnected">WLAN getrennt</string>
+    <string name="status_bluetooth_connected">Bluetooth verbunden</string>
+    <string name="status_bluetooth_on">Bluetooth an</string>
+    <string name="status_bluetooth_off">Bluetooth aus</string>
+    <string name="status_gps_fixed">GPS-Fix</string>
+    <string name="status_gps_searching">GPS sucht</string>
+    <!-- Count of satellites used in the current GPS fix, shown under the footer's satellite icon. -->
+    <string name="status_gps_satellites">%1$d</string>
+    <string name="status_battery">Akku</string>
+    <string name="battery_percent">%1$d%%</string>
+
+    <!-- App drawer -->
+    <string name="drawer_no_apps">Keine Apps installiert</string>
+    <string name="drawer_load_error">Apps konnten nicht geladen werden</string>
+    <string name="drawer_retry">Wiederholen</string>
+    <string name="drawer_layout_grid">Rasteransicht</string>
+    <string name="drawer_layout_list">Listenansicht</string>
+    <string name="drawer_pin">Anheften</string>
+    <string name="drawer_unpin">Lösen</string>
+    <string name="drawer_remove_pin">Aus dem Dock entfernen</string>
+    <string name="drawer_hide">Ausblenden</string>
+    <string name="drawer_unhide">Einblenden</string>
+    <string name="drawer_show_hidden">Ausgeblendete Apps anzeigen</string>
+    <string name="drawer_app_info">App-Info</string>
+    <string name="drawer_uninstall">Deinstallieren</string>
+    <string name="drawer_move_left">Nach links</string>
+    <string name="drawer_move_right">Nach rechts</string>
+    <string name="drawer_search_hint">Apps suchen</string>
+    <string name="drawer_search">Suchen</string>
+    <string name="drawer_search_close">Suche schließen</string>
+    <string name="drawer_no_matches">Keine App passt zur Suche</string>
+    <string name="drawer_display_options">Anzeigeoptionen</string>
+    <string name="drawer_icon_size_small">Klein</string>
+    <string name="drawer_icon_size_medium">Mittel</string>
+    <string name="drawer_icon_size_large">Groß</string>
+    <string name="drawer_recent_apps">Zuletzt</string>
+    <string name="drawer_all_apps">Alle Apps</string>
+
+    <!-- Assistant sheet -->
+    <string name="assistant_sheet_title">Sprachassistent</string>
+    <string name="assistant_option_assistant">Assistent</string>
+    <string name="assistant_option_voice_command">Sprachbefehl</string>
+    <string name="assistant_option_voice_search">Sprachsuche</string>
+    <string name="assistant_delegate_label">Oder den System-Assistenten nutzen</string>
+    <string name="assistant_voice_mic">Mikrofon</string>
+    <string name="assistant_voice_idle">Zum Sprechen das Mikrofon tippen</string>
+    <string name="assistant_voice_listening">Höre zu…</string>
+    <string name="assistant_voice_search">Suchen</string>
+    <string name="assistant_voice_again">Nochmal sprechen</string>
+    <string name="assistant_voice_error_no_match">Nicht verstanden. Mikrofon tippen und erneut versuchen.</string>
+    <string name="assistant_voice_error_network">Keine Verbindung für die Spracherkennung. Zum Wiederholen tippen.</string>
+    <string name="assistant_voice_error_generic">Spracheingabe fehlgeschlagen. Zum Wiederholen tippen.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_back">Zurück</string>
+    <string name="settings_cancel">Abbrechen</string>
+    <string name="settings_section_units">Einheiten</string>
+    <string name="settings_section_map">Karte</string>
+    <string name="settings_section_appearance">Darstellung</string>
+    <string name="settings_section_location">Standort</string>
+    <string name="settings_section_panels">Panels</string>
+    <string name="settings_section_updates">Updates</string>
+    <string name="settings_category_select">%1$s auswählen</string>
+    <string name="settings_category_back">Zurück zu den Kategorien</string>
+    <string name="settings_section_screen">Bildschirm</string>
+    <string name="settings_subheader_glass">Glas</string>
+    <string name="settings_group_glass_blur">Unschärferadius</string>
+    <string name="settings_group_glass_opacity">Glas-Deckkraft</string>
+    <string name="settings_glass_blur_value">%1$d dp</string>
+    <string name="settings_glass_opacity_value">%1$d%%</string>
+    <string name="settings_group_glass_border">Panel-Rahmen</string>
+    <string name="settings_group_glass_shadow">Panel-Schatten</string>
+    <string name="settings_group_glass_shadow_intensity">Schattenstärke</string>
+    <string name="settings_glass_shadow_intensity_value">%1$d%%</string>
+    <string name="settings_group_glass_shadow_size">Schattengröße</string>
+    <string name="settings_glass_shadow_size_value">%1$d dp</string>
+    <string name="settings_group_orientation">Ausrichtung</string>
+    <string name="settings_orientation_landscape">Querformat</string>
+    <string name="settings_orientation_portrait">Hochformat</string>
+    <string name="settings_group_ui_scale">Anzeigegröße</string>
+    <string name="settings_ui_scale_small">Klein</string>
+    <string name="settings_ui_scale_compact">Kompakt</string>
+    <string name="settings_ui_scale_medium">Mittel</string>
+    <string name="settings_ui_scale_comfortable">Komfortabel</string>
+    <string name="settings_ui_scale_large">Groß</string>
+    <string name="settings_group_dock_position">Dock-Position</string>
+    <string name="settings_dock_bottom">Unten</string>
+    <string name="settings_dock_top">Oben</string>
+    <string name="settings_dock_left">Links</string>
+    <string name="settings_dock_right">Rechts</string>
+    <string name="settings_group_dock_width">Dock-Breite</string>
+    <string name="settings_dock_width_compact">Kompakt</string>
+    <string name="settings_dock_width_extended">Erweitert</string>
+    <string name="settings_group_dock_status">Statussymbole</string>
+    <string name="settings_dock_status_summary">Statussymbole neben den Dock-Tasten anzeigen, wo im Dock Platz ist. Ein Symbol lang drücken, um nur dieses umzusortieren oder auszublenden.</string>
+    <string name="settings_group_driver_side">Fahrerseite</string>
+    <string name="settings_driver_side_right">Rechts</string>
+    <string name="settings_driver_side_left">Links</string>
+    <string name="settings_group_motion">Animationen</string>
+    <string name="settings_motion_standard">Standard</string>
+    <string name="settings_motion_reduced">Reduziert</string>
+    <string name="settings_motion_off">Aus</string>
+    <string name="settings_subheader_fonts">Schriften</string>
+    <string name="settings_subheader_map_rendering">Rendering</string>
+    <string name="settings_subheader_map_camera">Kamera</string>
+    <string name="settings_group_theme">Design</string>
+    <string name="settings_group_speed">Geschwindigkeit &amp; Strecke</string>
+    <string name="settings_group_temperature">Temperatur</string>
+    <string name="settings_group_clock">Uhr</string>
+    <string name="settings_group_font_latin">Lateinische Schrift</string>
+    <string name="settings_group_font_cjk">CJK-Ersatzschrift</string>
+    <string name="settings_group_font_size">Schriftgröße</string>
+    <string name="settings_font_size_value">%1$d sp</string>
+    <string name="settings_group_font_weight">Schriftstärke</string>
+    <string name="settings_font_weight_value">%1$d</string>
+    <string name="settings_group_font_spacing">Zeichenabstand</string>
+    <string name="settings_font_spacing_value">%1$.2f em</string>
+    <string name="settings_font_system">Systemstandard</string>
+    <string name="settings_group_system">System</string>
+    <string name="font_picker_search_hint">Google Fonts durchsuchen</string>
+    <string name="font_picker_clear">Suche löschen</string>
+    <string name="font_picker_system">Systemstandard</string>
+    <string name="font_picker_system_desc">Die eingebaute Schrift des Geräts verwenden</string>
+    <string name="font_picker_subtitle_cjk">%1$s · CJK</string>
+    <string name="font_picker_selected">Ausgewählt</string>
+    <string name="font_picker_loading">Google Fonts werden geladen…</string>
+    <string name="font_picker_error">Schriftliste konnte nicht geladen werden. Verbindung prüfen und erneut öffnen.</string>
+    <string name="font_picker_empty">Keine Schriften verfügbar.</string>
+    <string name="font_picker_no_matches">Keine Schrift passt zur Suche.</string>
+    <string name="font_picker_sort_popular">Beliebteste zuerst</string>
+    <string name="font_picker_installed_header">Installierte Schriften</string>
+    <string name="font_picker_installed_subtitle">Auf diesem Gerät installiert</string>
+    <string name="font_picker_installed_subtitle_cjk">Auf diesem Gerät installiert · CJK</string>
+    <string name="settings_option_auto">Auto</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_dark">Dunkel</string>
+    <string name="settings_group_accent">Akzentfarbe</string>
+    <string name="settings_accent_dynamic">Dynamisch</string>
+    <string name="settings_accent_blue">Blau</string>
+    <string name="settings_accent_teal">Petrol</string>
+    <string name="settings_accent_green">Grün</string>
+    <string name="settings_accent_amber">Bernstein</string>
+    <string name="settings_accent_orange">Orange</string>
+    <string name="settings_accent_red">Rot</string>
+    <string name="settings_accent_violet">Violett</string>
+    <string name="settings_accent_pink">Pink</string>
+    <string name="settings_subheader_map_color">Kartenfarbe</string>
+    <string name="settings_speed_km">km/h</string>
+    <string name="settings_speed_mi">mph</string>
+    <string name="settings_temp_celsius">°C</string>
+    <string name="settings_temp_fahrenheit">°F</string>
+    <string name="settings_clock_12">12 Stunden</string>
+    <string name="settings_clock_24">24 Stunden</string>
+    <string name="settings_group_clock_seconds">Sekunden anzeigen</string>
+    <string name="settings_group_fullscreen">Vollbild</string>
+    <string name="settings_keep_screen_on">Bildschirm anlassen</string>
+    <string name="settings_group_assistant">Assistent</string>
+    <string name="settings_assistant_system">System</string>
+    <string name="settings_assistant_in_app">Integriert</string>
+    <string name="settings_group_map_style">Kartenstil</string>
+    <string name="settings_map_match_theme">App-Design übernehmen</string>
+    <string name="settings_map_match_theme_desc">Folgt der Design-Einstellung oben. Ausschalten, um den Hell-/Dunkelmodus der Karte getrennt festzulegen.</string>
+    <string name="settings_group_map_scheme_light">Helles Schema</string>
+    <string name="settings_group_map_scheme_dark">Dunkles Schema</string>
+    <string name="settings_map_scheme_accent">Akzent (App-Farbe)</string>
+    <string name="settings_map_scheme_positron">Positron</string>
+    <string name="settings_map_scheme_bright">Bright</string>
+    <string name="settings_map_scheme_liberty">Liberty</string>
+    <string name="settings_map_scheme_dark_matter">Dark Matter</string>
+    <string name="settings_map_scheme_dark">Dunkel</string>
+    <string name="settings_map_scheme_fiord">Fiord</string>
+    <string name="settings_map_scheme_custom">Eigene Style-URL</string>
+    <string name="settings_map_custom_style_url">Style-URL</string>
+    <string name="settings_map_custom_style_url_unset">Nicht gesetzt — bis zur Eingabe gilt das Akzent-Schema</string>
+    <!-- %1$s is the host of the configured style URL; the URL itself is never shown here because it may carry a provider key. -->
+    <string name="settings_map_custom_style_url_set">Eigener Stil von %1$s</string>
+    <string name="settings_map_custom_style_url_hint">Die Adresse eines gehosteten MapLibre-Stils, zum Beispiel https://example.org/styles/basic/style.json — das Schema https:// ist Pflicht, ein Anbieter-Schlüssel kann Teil der Adresse sein. Die Karte lädt den Stil wie veröffentlicht: mit eigenen Tiles, Sprites und Glyphen und mit eigenen Quellenangaben anstelle der App-eigenen. Lässt sich der Stil nicht laden, zeigt die Karte einen Hinweis; mit „Löschen“ geht es zurück zum Akzent-Schema.</string>
+    <string name="settings_map_custom_style_url_save">Speichern</string>
+    <string name="settings_map_custom_style_url_clear">Löschen</string>
+    <string name="settings_group_map_tilt">Kartenneigung</string>
+    <string name="settings_group_map_zoom">Kartenzoom</string>
+    <string name="settings_map_tilt_value">%1$d°</string>
+    <string name="settings_map_zoom_value">z%1$d</string>
+    <string name="settings_group_map_marker_pos">Markerposition</string>
+    <string name="settings_map_marker_pos_value">%1$d%%</string>
+    <string name="settings_group_map_north_up">Norden oben</string>
+    <string name="settings_map_north_up_desc">Norden oben halten, statt die Karte mit der Fahrtrichtung zu drehen. Der Kompass auf der Karte schaltet das ebenfalls um.</string>
+    <string name="settings_group_map_3d">3D-Gebäude</string>
+    <string name="settings_group_map_terrain">Gelände</string>
+    <string name="settings_map_terrain_desc">3D-Höhenrelief (Mapterhorn). Lädt zusätzliche Tiles; belastet schwache GPUs stärker.</string>
+    <string name="settings_map_tile_host">Tile-Host (erweitert)</string>
+    <string name="settings_map_tile_host_unset">Standard (%1$s) — tippen, um einen eigenen Server zu nutzen</string>
+    <string name="settings_map_tile_host_hint">Optional. Der Origin, der Tiles, Stile, Sprites und Glyphen der Karte im OpenFreeMap-Layout ausliefert, zum Beispiel https://tiles.example.org — das Schema https:// ist Pflicht. Jede Anfrage, die der Standard-Host bekäme, geht stattdessen an diesen; ist er nicht erreichbar, wechselt die Karte beim nächsten Versuch zurück zum Standard-Host.</string>
+    <string name="settings_map_tile_host_save">Speichern</string>
+    <string name="settings_map_tile_host_clear">Standard verwenden</string>
+    <string name="settings_map_backend">Kartenanbieter</string>
+    <string name="settings_map_backend_osm">OpenStreetMap</string>
+    <string name="settings_map_accent_osm_only_note">Akzentfärbung gilt nur für OpenStreetMap</string>
+    <string name="settings_map_backend_googlemaps">Google Maps (API-Schlüssel nötig)</string>
+    <string name="settings_google_maps_key">Google-Maps-API-Schlüssel</string>
+    <string name="settings_google_maps_key_unset">Nicht gesetzt — tippen, um den API-Schlüssel einzugeben</string>
+    <string name="settings_google_maps_key_hint">Einen Google-Maps-Platform-API-Schlüssel einfügen. Nötig sind ein Google-Cloud-Projekt mit aktivierter Abrechnung und aktivierter Maps JavaScript API; die HTTP-Referrer-Beschränkung des Schlüssels muss https://appassets.androidplatform.net/* erlauben. Die Nutzung im Fahrzeug unterliegt den Google-Maps-Platform-Bedingungen (in deiner Verantwortung); es können Google-Kosten entstehen.</string>
+    <string name="settings_google_maps_key_save">Speichern</string>
+    <string name="settings_google_maps_key_clear">Löschen</string>
+    <string name="settings_google_maps_map_id">Map-ID (optional)</string>
+    <string name="settings_google_maps_map_id_unset">Nicht gesetzt — tippen, um eine für Cloud-Styling und erweiterte Marker anzugeben</string>
+    <string name="settings_google_maps_map_id_hint">Optional. Eine in der Google-Cloud-Konsole (Map Management) angelegte Map-ID für Cloud-Styling und erweiterte Marker. Sie steuert nicht Raster oder Vektor — das tut die Rendering-Einstellung oben, außer bei „Automatisch“, wo die Cloud-Konfiguration der Map-ID entscheidet. Damit die Karte mit dem dunklen Design abdunkelt, in der Cloud-Konsole einen Dunkelmodus-Stil mit der Map-ID verknüpfen; ohne Map-ID gilt das dunkle Standardschema.</string>
+    <string name="settings_google_maps_map_id_save">Speichern</string>
+    <string name="settings_google_maps_map_id_clear">Löschen</string>
+    <string name="settings_google_maps_terms">Google-Maps-Platform-Bedingungen</string>
+    <string name="settings_google_maps_terms_summary">Die Bedingungen lesen, unter denen dein eigener Schlüssel genutzt wird, einschließlich der Einschränkungen für die Nutzung im Fahrzeug</string>
+    <string name="settings_google_maps_rendering">Rendering</string>
+    <string name="settings_google_maps_rendering_auto">Automatisch</string>
+    <string name="settings_google_maps_rendering_raster">Raster</string>
+    <string name="settings_google_maps_rendering_vector">Vektor</string>
+    <string name="settings_google_maps_rendering_note">Vektor ermöglicht Drehung in Fahrtrichtung und Neigung; Raster ist flach und nordausgerichtet. Automatisch folgt der Cloud-Konfiguration der Map-ID und rendert Raster, wenn keine Map-ID gesetzt ist. Vektor braucht keine Map-ID, zeigt aber auf einem Gerät ohne WebGL einen Hinweis statt der Karte; dort Raster oder Automatisch wählen.</string>
+    <string name="settings_google_maps_type">Kartentyp</string>
+    <string name="settings_google_maps_type_roadmap">Straßenkarte</string>
+    <string name="settings_google_maps_type_satellite">Satellit</string>
+    <string name="settings_google_maps_type_hybrid">Hybrid</string>
+    <string name="settings_google_maps_type_terrain">Gelände</string>
+    <string name="settings_google_maps_traffic">Verkehrslage</string>
+    <string name="settings_group_location_quality">Genauigkeit</string>
+    <string name="settings_location_quality_high">Hohe Genauigkeit</string>
+    <string name="settings_location_quality_balanced">Ausgewogen</string>
+    <string name="settings_location_quality_low">Stromsparend</string>
+    <string name="settings_group_location_interval">Aktualisierungsintervall</string>
+    <string name="settings_location_interval_value">%1$d ms</string>
+    <string name="settings_location_interval_desc">Wie oft Positionsupdates angefordert werden. Länger entlastet langsame Headunits. Eine Sekunde ist das Minimum; schnellere Fixes erhöhen die Last, ohne die Kartenbewegung sichtbar zu glätten.</string>
+    <string name="settings_group_location_min_distance">Mindestabstand</string>
+    <string name="settings_location_min_distance_value">%1$d m</string>
+    <string name="settings_location_min_distance_desc">Updates überspringen, die näher als dieser Wert an der letzten Position liegen; 0 liefert jeden Fix.</string>
+    <string name="settings_group_background_ranging">Messung im Hintergrund</string>
+    <string name="settings_background_ranging_desc">Strecke und Durchschnittsgeschwindigkeit weitermessen, während eine andere App läuft, etwa die Navigation. Nutzt dauerhaft GPS mit einer laufenden Benachrichtigung und braucht daher mehr Strom.</string>
+    <string name="settings_group_trip_auto_reset">Neue Fahrt automatisch beginnen</string>
+    <string name="settings_trip_auto_reset_off">Nie (nur per Zurücksetzen)</string>
+    <string name="settings_trip_auto_reset_30m">Nach 30 min Stillstand</string>
+    <string name="settings_trip_auto_reset_1h">Nach 1 h Stillstand</string>
+    <string name="settings_trip_auto_reset_2h">Nach 2 h Stillstand</string>
+    <string name="settings_trip_auto_reset_4h">Nach 4 h Stillstand</string>
+    <string name="settings_trip_auto_reset_12h">Nach 12 h Stillstand</string>
+    <string name="settings_group_track_recording">Streckenaufzeichnung</string>
+    <string name="settings_track_recording_desc">Position, Geschwindigkeit, Kurs und Höhe während der Fahrt für eine spätere Visualisierung aufzeichnen. Der Verlauf bleibt auf diesem Gerät.</string>
+    <string name="settings_group_track_retention">Streckenverlauf behalten</string>
+    <string name="settings_track_retention_30">30 Tage</string>
+    <string name="settings_track_retention_90">90 Tage</string>
+    <string name="settings_track_retention_365">1 Jahr</string>
+    <string name="settings_track_retention_unlimited">Bis ich ihn lösche</string>
+    <string name="settings_track_export">Streckenverlauf exportieren</string>
+    <string name="settings_track_export_desc">Den aufgezeichneten Verlauf als GPX-Datei speichern.</string>
+    <string name="settings_track_export_running">Export läuft…</string>
+    <plurals name="settings_track_export_done">
+        <item quantity="one">%1$d Punkt exportiert.</item>
+        <item quantity="other">%1$d Punkte exportiert.</item>
+    </plurals>
+    <string name="settings_track_export_failed">Export fehlgeschlagen. Es wurde nichts geschrieben.</string>
+    <string name="settings_track_delete">Streckenverlauf löschen</string>
+    <string name="settings_track_delete_confirm_title">Streckenverlauf löschen?</string>
+    <string name="settings_track_delete_confirm_message">Alle aufgezeichneten Streckenpunkte werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.</string>
+    <string name="settings_group_panel_calendar">Kalender-Panel</string>
+    <string name="settings_group_panel_calendar_date_only">Nur Datum</string>
+    <string name="settings_panel_calendar_date_only_desc">Auf der Dashboard-Karte nur Datum, Wochentag und Monat zeigen.</string>
+    <string name="settings_group_panel_weather">Wetter-Panel</string>
+    <string name="settings_group_panel_music">Musik-Panel</string>
+    <string name="settings_group_panel_music_spectrum">Musik-Spektrum</string>
+    <string name="settings_panel_music_spectrum_desc">Hinter den Wiedergabetasten ein Spektrum des laufenden Tons zeigen; benötigt die Berechtigung zur Audioaufnahme (Mikrofon).</string>
+    <string name="settings_group_panel_music_album">Albumname</string>
+    <string name="settings_panel_music_album_desc">Den Albumnamen auf der Musikkarte und im Vollbild-Player zeigen.</string>
+    <string name="settings_group_panel_music_art">Cover</string>
+    <string name="settings_panel_music_art_desc">Das Album-Cover auf der Musikkarte und im Vollbild-Player zeigen.</string>
+    <string name="settings_group_panel_video">Videofenster</string>
+    <string name="settings_panel_video_desc">Eine Videodatei von diesem Gerät in einem kleinen Fenster über der Karte abspielen.</string>
+    <string name="settings_video_file">Videodatei</string>
+    <string name="settings_video_file_none">Keine Datei ausgewählt</string>
+    <string name="settings_video_hide_picture">Bild während der Fahrt ausblenden</string>
+    <string name="settings_video_hide_picture_desc">Das Bild erscheint erst einige Sekunden, nachdem GPS das Fahrzeug als stehend erkennt. Der Ton läuft weiter.</string>
+    <string name="settings_video_show_picture_confirm_title">Bild während der Fahrt zeigen?</string>
+    <string name="settings_video_show_picture_confirm_message">Vielerorts sind Videos verboten, die der Fahrer sehen kann, auch an der Ampel oder im Stau. Manche Regelungen verlangen zusätzlich einen ausgeschalteten Motor. Diese App kann nicht erkennen, ob das Fahrzeug geparkt ist. Nur ausschalten, wenn der Bildschirm außerhalb des Sichtfelds des Fahrers liegt oder das örtliche Recht es erlaubt, und das Recht am Fahrort beachten.</string>
+    <string name="settings_video_show_picture_confirm">Ausschalten</string>
+    <string name="settings_visible_calendars">Sichtbare Kalender</string>
+    <string name="settings_visible_calendars_all">Alle Kalender</string>
+    <string name="settings_visible_calendars_count">%1$d von %2$d angezeigt</string>
+    <string name="settings_visible_calendars_none">Kalenderzugriff nicht erteilt</string>
+    <string name="settings_visible_calendars_empty">Keine Kalender gefunden</string>
+    <string name="settings_dialog_close">Schließen</string>
+    <string name="settings_open_notification_access">Benachrichtigungszugriff</string>
+    <string name="settings_open_system_settings">Systemeinstellungen</string>
+    <string name="settings_open_diagnostics">Diagnose</string>
+    <string name="settings_open_licenses">Open-Source-Lizenzen</string>
+    <string name="settings_open_privacy">Datenschutzerklärung</string>
+    <string name="settings_open_terms">Nutzungsbedingungen</string>
+
+    <!-- Settings: Updates section -->
+    <string name="settings_updates_version">Installierte Version</string>
+    <!-- %1$s = the running version name, %2$s = its channel (e.g. "Stable channel") -->
+    <string name="settings_updates_version_summary">%1$s · %2$s</string>
+    <string name="settings_updates_channel_stable">Stable-Kanal</string>
+    <string name="settings_updates_channel_nightly">Nightly-Kanal</string>
+    <string name="settings_updates_available">Verfügbare Version</string>
+    <!-- %1$s = the offered version name, %2$s = its download size, e.g. "45.3 MB" -->
+    <string name="settings_updates_available_summary">%1$s · %2$s</string>
+    <!-- The same, for the build the user skipped (Skip this version) -->
+    <string name="settings_updates_available_summary_skipped">%1$s · %2$s · Übersprungen</string>
+    <string name="settings_updates_up_to_date">Aktuell</string>
+    <string name="settings_updates_check">Nach Updates suchen</string>
+    <string name="settings_updates_status_disabled">Dieser Build sucht nicht nach Updates.</string>
+    <string name="settings_updates_status_never_checked">Noch nicht geprüft.</string>
+    <!-- %1$s = date and time of the last check attempt -->
+    <string name="settings_updates_status_last_checked">Zuletzt geprüft: %1$s.</string>
+    <string name="settings_updates_status_checking">Suche nach Updates…</string>
+    <string name="settings_updates_failed_network">Update-Server nicht erreichbar. Verbindung prüfen und erneut versuchen.</string>
+    <string name="settings_updates_failed_rate_limited">Der Update-Server bittet um Wartezeit. Später erneut versuchen.</string>
+    <string name="settings_updates_failed_storage">Nicht genug Speicher für das Update. Speicher freigeben und erneut versuchen.</string>
+    <string name="settings_updates_failed_verify">Der Download passte nicht zum veröffentlichten Update und wurde gelöscht.</string>
+    <string name="settings_updates_failed_install_conflict">Dieses Update ist mit einem anderen Schlüssel signiert und kann die installierte App daher nicht ersetzen.</string>
+    <string name="settings_updates_failed_install_blocked">Dieses Gerät blockiert App-Installationen, das Update lässt sich hier nicht installieren.</string>
+    <string name="settings_updates_failed_developer_verification_offline">Android braucht eine Verbindung, um den Entwickler dieser App zu prüfen, daher wurde das Update nicht installiert. Erneut versuchen, wenn du online bist.</string>
+    <string name="settings_updates_failed_developer_verification_blocked">Die Entwicklerprüfung von Android hat dieses Update blockiert, es wurde nicht installiert.</string>
+    <string name="settings_updates_failed_other">Das Update konnte nicht abgeschlossen werden.</string>
+    <!-- The one-tap update row, through every stage; %1$s = the offered version name -->
+    <string name="settings_updates_update">Auf %1$s aktualisieren</string>
+    <!-- %1$s = the download size, e.g. "45.3 MB". "Android asks you to confirm" holds for
+         the first install too: without the "Install unknown apps" access, Android first
+         opens that setting for this app, then asks. -->
+    <string name="settings_updates_update_download_desc">Lädt %1$s herunter, danach bittet Android um Bestätigung.</string>
+    <!-- %1$d = percent downloaded -->
+    <string name="settings_updates_update_downloading">Wird heruntergeladen… %1$d%%</string>
+    <string name="settings_updates_update_ready_desc">Heruntergeladen und geprüft. Android bittet um Bestätigung.</string>
+    <!-- Handed to Android's installer, before its confirmation comes up. -->
+    <string name="settings_updates_update_installing">Wird installiert…</string>
+    <string name="settings_updates_install_grant_declined">Installationen durch diese App sind aus, daher wurde das Update nicht installiert. Tippen, um sie zu erlauben.</string>
+    <!-- The same decline at the one-tap update's first step, before anything downloads -->
+    <string name="settings_updates_update_grant_declined">Installationen durch diese App sind aus, daher wurde das Update nicht gestartet. Tippen, um sie zu erlauben.</string>
+    <!-- Named apart from "Update to …": Android shows no progress once the install is
+         accepted, and an "Update" label would invite a second acceptance. -->
+    <string name="settings_updates_show_install_dialog">Installationsdialog erneut zeigen</string>
+    <string name="settings_updates_show_install_dialog_desc">Für eine Bestätigung, die ohne Antwort geschlossen wurde oder während der Fahrt zurückgehalten wurde.</string>
+    <string name="settings_updates_parked_only">Nur im Stand verfügbar</string>
+    <string name="settings_updates_retry">Wiederholen</string>
+    <!-- %1$s = the offered version name, %2$s = its download size, e.g. "45.3 MB" -->
+    <string name="settings_updates_retry_desc">Version %1$s · %2$s</string>
+    <string name="settings_updates_discard">Download verwerfen</string>
+    <string name="settings_updates_discard_desc">Löscht die heruntergeladene Datei. Das Update bleibt weiter angeboten.</string>
+    <string name="settings_updates_skip">Diese Version überspringen</string>
+    <!-- %1$s = the offered version name -->
+    <string name="settings_updates_skip_desc">Keine Erinnerungen mehr zu %1$s. Eine neuere Version wird wieder angeboten.</string>
+    <string name="settings_updates_auto_check">Automatisch prüfen</string>
+    <string name="settings_updates_auto_check_desc">Einmal täglich nach einer neuen Version suchen. Heruntergeladen wird erst auf Anforderung.</string>
+    <string name="settings_updates_release_page">Release-Seite öffnen</string>
+    <string name="settings_updates_release_page_desc">Die neueste Version stattdessen im Browser herunterladen.</string>
+    <!-- %1$s = the version now running -->
+    <string name="settings_updates_updated_to">Aktualisiert auf %1$s</string>
+    <string name="settings_updates_updated_to_desc">Die neue Version ist installiert und läuft.</string>
+
+    <!-- Diagnostics sheet. Section titles and UI chrome are localized; fact
+         labels and values render the model's raw English tokens (the report's
+         grep contract, see DiagnosticsModel.kt). -->
+    <string name="diagnostics_title">Diagnose</string>
+    <string name="diagnostics_refresh">Aktualisieren</string>
+    <string name="diagnostics_loading">Sammle Daten…</string>
+    <string name="diagnostics_copy">Bericht kopieren</string>
+    <string name="diagnostics_copied">Kopiert</string>
+    <plurals name="diagnostics_summary_issues">
+        <item quantity="one">%1$d Problem gefunden</item>
+        <item quantity="other">%1$d Probleme gefunden</item>
+    </plurals>
+    <string name="diagnostics_summary_ok">Keine Probleme erkannt</string>
+    <string name="diagnostics_summary_collecting">Sammle Daten…</string>
+    <string name="diagnostics_problems_only">Nur Probleme</string>
+    <string name="diagnostics_copy_logs">Log-Abschnitt kopieren</string>
+    <string name="diagnostics_expand_section">%1$s aufklappen</string>
+    <string name="diagnostics_collapse_section">%1$s zuklappen</string>
+    <string name="diagnostics_section_unavailable">Nicht verfügbar (Erfassung fehlgeschlagen)</string>
+    <string name="diagnostics_section_collecting">Sammle Daten…</string>
+    <string name="diagnostics_no_problems">Alles in Ordnung.</string>
+    <string name="diagnostics_section_app">App</string>
+    <string name="diagnostics_section_crash_history">Absturzverlauf</string>
+    <string name="diagnostics_section_device">Gerät</string>
+    <string name="diagnostics_section_display">Display</string>
+    <string name="diagnostics_section_graphics">Grafik</string>
+    <string name="diagnostics_section_permissions">Berechtigungen</string>
+    <string name="diagnostics_section_music">Musik</string>
+    <string name="diagnostics_section_network">Netzwerk</string>
+    <string name="diagnostics_section_location">Standort &amp; Sensoren</string>
+    <string name="diagnostics_section_locale_time">Region &amp; Zeit</string>
+    <string name="diagnostics_section_performance">Leistung</string>
+    <string name="diagnostics_section_storage">Speicher</string>
+    <string name="diagnostics_section_input">Eingabe</string>
+    <string name="diagnostics_section_webview">WebView</string>
+    <string name="diagnostics_section_map">Karte</string>
+    <string name="diagnostics_section_settings">Einstellungen</string>
+    <string name="diagnostics_section_logs">Letzte Warnungen (%1$d)</string>
+    <string name="diagnostics_spectrum_hint">Spektrum prüfen, während Musik läuft: Stille bei aktiver Sitzung bedeutet, dass der Player den Audio-Mixer umgeht.</string>
+
+    <string name="settings_reset_to_defaults">Auf Standard zurücksetzen</string>
+    <string name="settings_reset_confirm_title">Alle Einstellungen zurücksetzen?</string>
+    <string name="settings_reset_confirm_message">Das stellt alle Einstellungen für Anzeige, Einheiten, Karte, Standort, Panels, Schrift, Kalender und Updates auf ihre Standardwerte zurück.</string>
+    <string name="settings_reset_confirm">Zurücksetzen</string>
+    <string name="settings_reset_section">Diesen Bereich zurücksetzen</string>
+    <string name="settings_reset_section_confirm_title">%1$s zurücksetzen?</string>
+    <string name="settings_reset_section_confirm_message">Das stellt alle Einstellungen in diesem Bereich auf ihre Standardwerte zurück.</string>
+    <string name="settings_reset_dock">Dock zurücksetzen</string>
+    <string name="settings_reset_dock_confirm_title">Dock zurücksetzen?</string>
+    <string name="settings_reset_dock_confirm_message">Das stellt Reihenfolge und Sichtbarkeit der Dock-Tasten sowie der Statussymbole auf die Standardwerte zurück.</string>
+
+    <!-- Open source licenses sheet -->
+    <string name="licenses_title">Open-Source-Lizenzen</string>
+    <string name="licenses_loading">Wird geladen…</string>
+    <string name="licenses_unavailable">Lizenzinformationen sind nicht verfügbar.</string>
+    <string name="licenses_section_libraries">Bibliotheken</string>
+    <string name="licenses_section_map_data">Karte &amp; Daten</string>
+    <string name="licenses_section_fonts">Schriften</string>
+    <string name="licenses_map_data_note">Kartendaten © OpenStreetMap-Mitwirkende (ODbL 1.0); Tiles von OpenFreeMap ausgeliefert; die mitgelieferten Kartenstile leiten sich von den OpenMapTiles-Entwürfen Positron und Dark Matter ab (Code BSD-3-Clause, Design CC BY 4.0) und werden von der App umgefärbt; Gelände © Mapterhorn. Jede Quelle ist oben mit Lizenztext und Links aufgeführt.</string>
+    <string name="licenses_webmap_notices">Web-Karten-Bundle — Hinweise zu Drittanbietern</string>
+    <string name="licenses_fonts_note">Die Schriften stellt Google Fonts bei Bedarf bereit, jede Familie unter ihrer eigenen SIL Open Font License (OFL) oder Apache License 2.0. Schriften werden heruntergeladen und auf dem Gerät zwischengespeichert; keine ist in der App enthalten.</string>
+
+    <!-- Background-ranging foreground-service notification -->
+    <string name="notification_trip_channel_name">Fahrtaufzeichnung</string>
+    <string name="notification_trip_channel_desc">Laufende Benachrichtigung, solange Strecke und Durchschnittsgeschwindigkeit im Hintergrund gemessen werden.</string>
+    <string name="notification_trip_title">Fahrtaufzeichnung</string>
+    <!-- %1$s = current speed, %2$s = distance, %3$s = average speed -->
+    <string name="notification_trip_text">%1$s · %2$s · Ø %3$s</string>
+
+    <!-- Post-update notification, posted when the launcher is not the home app -->
+    <string name="notification_update_channel_name">App-Updates</string>
+    <string name="notification_update_channel_desc">Meldet, wenn eine neue Version des Launchers installiert wurde.</string>
+    <!-- %1$s = the installed version name -->
+    <string name="notification_update_title">Aktualisiert auf %1$s</string>
+    <string name="notification_update_text">Zum Öffnen tippen.</string>
+    <!-- AVIN Avant 4 fork: vehicle card and supply-voltage indicator -->
     <string name="vehicle_supply">Bordnetz</string>
     <string name="vehicle_lights">Licht</string>
     <string name="vehicle_reverse">Rückwärtsgang</string>
-    <string name="nav_power">Neustart</string>
-    <string name="nav_cd">CD</string>
     <string name="vehicle_on">an</string>
     <string name="vehicle_off">aus</string>
     <string name="vehicle_engaged">eingelegt</string>
+    <string name="vehicle_outside_eyebrow">AUSSEN</string>
     <string name="vehicle_outside">Außentemperatur</string>
     <string name="vehicle_doors">Türen</string>
     <string name="vehicle_doors_closed">alle zu</string>
