@@ -576,6 +576,10 @@ internal fun WebMapView(
                 // times before HWUI submits the frame (#456). A hardware layer renders the
                 // page once per frame; the on-screen map and the glass sample its texture.
                 setLayerType(View.LAYER_TYPE_HARDWARE, null)
+                // A WebView paints opaque white until the page's first frame. The map fills the
+                // whole dashboard, so on a cold start that white covers the screen — blinding at
+                // night. Transparent lets the themed window background show through instead.
+                setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 // Keep rasterizing while attached but not yet visible (the Compose
