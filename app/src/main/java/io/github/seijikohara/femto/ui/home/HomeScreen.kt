@@ -13,6 +13,7 @@ import io.github.seijikohara.femto.data.display.DockPosition
 import io.github.seijikohara.femto.data.display.DockWidth
 import io.github.seijikohara.femto.data.display.DriverSide
 import io.github.seijikohara.femto.data.display.MotionTier
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.data.update.UpdateManifest
 import io.github.seijikohara.femto.ui.home.components.DashboardScaffold
 import io.github.seijikohara.femto.ui.home.components.DockConfig
@@ -51,6 +52,8 @@ internal fun HomeScreen(
     motionTier: MotionTier = MotionTier.STANDARD,
     // The live map's connectivity reading (HomeViewModel.online).
     online: Boolean = true,
+    // The thermal throttle for the live map (HomeViewModel.mapThrottle).
+    mapThrottle: ThrottleLevel = ThrottleLevel.NONE,
     // The build the update prompt asks about (HomeViewModel.updatePrompt), or null.
     updatePrompt: UpdateManifest? = null,
     // Whether one of the host's sheets covers the dashboard (Settings, the
@@ -89,6 +92,7 @@ internal fun HomeScreen(
         spectrum = spectrum,
         motionTier = motionTier,
         online = online,
+        mapThrottle = mapThrottle,
         video = video,
         videoPictureVisible = videoPictureVisible,
         onVideoAction = onVideoAction,

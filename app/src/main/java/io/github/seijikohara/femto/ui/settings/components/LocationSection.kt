@@ -74,6 +74,12 @@ internal fun LocationSection(
         description = stringResource(R.string.settings_location_min_distance_desc),
     )
     SwitchRow(
+        title = stringResource(R.string.settings_group_thermal_throttle),
+        checked = uiState.thermalThrottleEnabled,
+        onCheckedChange = { onAction(SettingsAction.SetThermalThrottle(it)) },
+        summary = stringResource(R.string.settings_thermal_throttle_desc),
+    )
+    SwitchRow(
         title = stringResource(R.string.settings_group_background_ranging),
         checked = uiState.backgroundRangingEnabled,
         onCheckedChange = { onAction(SettingsAction.SetBackgroundRanging(it)) },

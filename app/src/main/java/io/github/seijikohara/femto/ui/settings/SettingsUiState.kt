@@ -93,6 +93,7 @@ internal data class SettingsUiState(
     val tripAutoReset: TripAutoResetSetting,
     val trackRecordingEnabled: Boolean,
     val trackRetention: TrackRetentionSetting,
+    val thermalThrottleEnabled: Boolean,
     val trackExport: TrackExportState = TrackExportState.Idle,
     val mapBackend: MapBackend = DisplaySettings.Default.mapBackend,
     val googleMapsApiKey: String = "",
@@ -170,6 +171,7 @@ internal data class SettingsUiState(
                 tripAutoReset = LocationSettings.Default.tripAutoReset,
                 trackRecordingEnabled = LocationSettings.Default.trackRecordingEnabled,
                 trackRetention = LocationSettings.Default.trackRetention,
+                thermalThrottleEnabled = LocationSettings.Default.thermalThrottleEnabled,
                 mapBackend = DisplaySettings.Default.mapBackend,
                 googleMapsApiKey = DisplaySettings.Default.googleMapsApiKey,
                 googleMapsMapId = DisplaySettings.Default.googleMapsMapId,
@@ -405,6 +407,10 @@ internal sealed interface SettingsAction {
     ) : SettingsAction
 
     data class SetTrackRecording(
+        val value: Boolean,
+    ) : SettingsAction
+
+    data class SetThermalThrottle(
         val value: Boolean,
     ) : SettingsAction
 

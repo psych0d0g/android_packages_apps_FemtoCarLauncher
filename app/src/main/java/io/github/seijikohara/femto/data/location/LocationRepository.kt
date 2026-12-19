@@ -16,11 +16,14 @@ import androidx.core.location.LocationRequestCompat
 import io.github.seijikohara.femto.data.common.WhileUiSubscribed
 import io.github.seijikohara.femto.data.system.SystemPermissionSignals
 import io.github.seijikohara.femto.data.system.SystemStatus
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.callbackFlow
@@ -28,9 +31,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.launch
 
 private const val TAG = "LocationRepository"
 
@@ -46,6 +52,9 @@ internal class LocationRepository(
     // scope: Robolectric's SystemClock starts at zero, so tests would otherwise be unable to
     // place a fix's stamp on either side of "now".
     private val nowElapsedRealtimeNanos: () -> Long = SystemClock::elapsedRealtimeNanos,
+    // The thermal throttle (see ThermalThrottle); a change while collectors are live
+    // re-registers the listener with the throttled request, like a settings change.
+    throttle: Flow<ThrottleLevel> = flowOf(ThrottleLevel.NONE),
 ) {
     private val locationManager: LocationManager = checkNotNull(context.getSystemService())
 
@@ -58,27 +67,83 @@ internal class LocationRepository(
     // the last position immediately rather than an empty screen, and the next live update
     // overwrites it. A stale fix is strictly better than no fix for an at-a-glance dashboard.
     //
-    // Both GPS_PROVIDER and NETWORK_PROVIDER are registered so the launcher honors the
-    // ACCESS_COARSE_LOCATION manifest contract: a coarse-only ("Approximate") grant makes
-    // GPS_PROVIDER throw SecurityException while NETWORK_PROVIDER still delivers fixes at
-    // degraded precision, and a device without network location still gets GPS. Each provider
-    // is guarded by its own runCatching so a SecurityException or a missing provider on one
+    // GPS_PROVIDER is always registered; NETWORK_PROVIDER only while [NetworkProviderDemand]
+    // wants it: until the first live GPS fix, again after [GPS_SILENCE_MS] without one
+    // (until the next), and for good when GPS cannot be registered. A registered network
+    // provider makes the platform's network location service run a Wi-Fi scan every ~20 s,
+    // which on a head unit with its own antenna only pays off for the first fix. The
+    // fallback keeps the ACCESS_COARSE_LOCATION manifest contract: a coarse-only
+    // ("Approximate") grant makes GPS_PROVIDER throw SecurityException while
+    // NETWORK_PROVIDER still delivers fixes at degraded precision, and a device without
+    // a GPS provider gets network fixes only. Each provider has its own listener (removeUpdates
+    // drops every registration of a listener) and its own runCatching, so a failure on one
     // never disturbs the other. A per-provider failure is dropped (no null emission) so a
     // working provider is never blanked by the other's absence — and so is an empty cache
     // once ANYTHING seeded: getLastKnownLocation returns null for a provider that has never
     // fixed, and forwarding that null would blank the fix the other provider just delivered
-    // (the "never emits null once seeded" contract [LocationFreshness] states). When NOTHING
-    // seeded, though, one null is emitted deliberately: it is the cold-start "no fix yet"
-    // signal. HomeViewModel combines nine sources and emits only once every one has spoken,
-    // so a location source that stays silent until the first live fix starves the whole
-    // dashboard into its Initial state — no cards, music stuck on the connect CTA, map
-    // unavailable (reproduced on-device against 6cc0bf71).
+    // (the "never emits null once seeded" contract [LocationFreshness] states). Both caches
+    // are seeded whether or not their provider ends up registered, and a seed never counts
+    // as a live GPS fix. When NOTHING seeded, though, one null is emitted deliberately: it is
+    // the cold-start "no fix yet" signal. HomeViewModel combines nine sources and emits only
+    // once every one has spoken, so a location source that stays silent until the first live
+    // fix starves the whole dashboard into its Initial state — no cards, music stuck on the
+    // connect CTA, map unavailable (reproduced on-device against 6cc0bf71).
+    //
+    // Everything below runs on the main looper (the flow's context and the listeners'
+    // looper), so the demand state needs no synchronisation.
     @SuppressLint("MissingPermission") // Caller checks fine or coarse location before subscribing.
     private fun rawLocationFlow(settings: LocationSettings): Flow<Location?> =
         callbackFlow {
-            // One listener shared across both registrations; each fix is forwarded verbatim.
-            val listener = LocationListenerCompat { location -> trySend(location) }
+            val request = settings.toLocationRequest()
             var seeded = false
+            var demand = NetworkProviderDemand()
+            var networkRegistered = false
+            var silenceWatchdog: Job? = null
+
+            fun register(
+                provider: String,
+                listener: LocationListenerCompat,
+            ): Boolean =
+                runCatching {
+                    LocationManagerCompat.requestLocationUpdates(
+                        locationManager,
+                        provider,
+                        request,
+                        listener,
+                        Looper.getMainLooper(),
+                    )
+                }.onFailure { logProviderFailure("register", provider, it) }.isSuccess
+
+            val networkListener = LocationListenerCompat { location -> trySend(location) }
+
+            fun syncNetwork() {
+                when {
+                    demand.networkWanted && !networkRegistered -> {
+                        networkRegistered = register(LocationManager.NETWORK_PROVIDER, networkListener)
+                        Log.d(TAG, "NETWORK_PROVIDER registered=$networkRegistered")
+                    }
+
+                    !demand.networkWanted && networkRegistered -> {
+                        locationManager.removeUpdates(networkListener)
+                        networkRegistered = false
+                        Log.d(TAG, "NETWORK_PROVIDER released after a live GPS fix")
+                    }
+                }
+            }
+
+            val gpsListener =
+                LocationListenerCompat { location ->
+                    trySend(location)
+                    demand = demand.onGpsFix()
+                    silenceWatchdog?.cancel()
+                    silenceWatchdog =
+                        launch {
+                            delay(GPS_SILENCE_MS)
+                            demand = demand.onGpsSilence()
+                            syncNetwork()
+                        }
+                    syncNetwork()
+                }
 
             listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).forEach { provider ->
                 runCatching {
@@ -89,21 +154,17 @@ internal class LocationRepository(
                         trySend(it)
                     }
                 }.onFailure { logProviderFailure("getLastKnownLocation", provider, it) }
-
-                runCatching {
-                    LocationManagerCompat.requestLocationUpdates(
-                        locationManager,
-                        provider,
-                        settings.toLocationRequest(),
-                        listener,
-                        Looper.getMainLooper(),
-                    )
-                }.onFailure { logProviderFailure("register", provider, it) }
             }
+
+            demand = demand.copy(gpsRegistered = register(LocationManager.GPS_PROVIDER, gpsListener))
+            syncNetwork()
 
             if (!seeded) trySend(null)
 
-            awaitClose { locationManager.removeUpdates(listener) }
+            awaitClose {
+                locationManager.removeUpdates(gpsListener)
+                locationManager.removeUpdates(networkListener)
+            }
         }.flowOn(Dispatchers.Main.immediate)
 
     // Newest boot-clock timestamp forwarded to consumers. Repository-scoped rather than
@@ -158,8 +219,9 @@ internal class LocationRepository(
     private val shared: SharedFlow<Location?> =
         combine(
             settings.distinctUntilChanged(),
+            throttle.map { it.throttlesLocation }.distinctUntilChanged(),
             SystemPermissionSignals.refreshes.onStart { emit(Unit) },
-        ) { locationSettings, _ -> locationSettings }
+        ) { locationSettings, throttled, _ -> locationSettings.throttledBy(throttled) }
             .flatMapLatest { rawLocationFlow(it) }
             .dropUnusableFixes()
             .shareIn(scope, WhileUiSubscribed, replay = 1)

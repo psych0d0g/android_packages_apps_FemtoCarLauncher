@@ -8,6 +8,7 @@ import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import io.github.seijikohara.femto.data.system.SystemPermissionSignals
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.testfixtures.fakeLocation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,8 +20,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -306,6 +309,148 @@ class LocationRepositoryTest {
             collectJob.cancel()
         }
 
+    @Test
+    fun `delivers network fixes until the first gps fix and not after it`() =
+        runTest {
+            val repository = repositoryFor(MutableStateFlow(LocationSettings.Default))
+            val fixes = mutableListOf<android.location.Location>()
+            val collectJob =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    repository.locationFlow().filterNotNull().collect { fixes.add(it) }
+                }
+
+            simulateFix(
+                fakeLocation(latitude = 1.0, elapsedRealtimeNanos = 10_000_000_000L),
+                LocationManager.NETWORK_PROVIDER,
+            )
+            advanceUntilIdle()
+            assertEquals(listOf(1.0), fixes.map { it.latitude })
+
+            simulateFix(fakeLocation(latitude = 2.0, elapsedRealtimeNanos = 11_000_000_000L))
+            simulateFix(
+                fakeLocation(latitude = 3.0, elapsedRealtimeNanos = 12_000_000_000L),
+                LocationManager.NETWORK_PROVIDER,
+            )
+            advanceUntilIdle()
+            assertEquals(listOf(1.0, 2.0), fixes.map { it.latitude })
+
+            collectJob.cancel()
+        }
+
+    @Test
+    fun `registers the network provider again after gps silence and releases it at the next gps fix`() =
+        runTest {
+            val repository = repositoryFor(MutableStateFlow(LocationSettings.Default))
+            val fixes = mutableListOf<android.location.Location>()
+            val collectJob =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    repository.locationFlow().filterNotNull().collect { fixes.add(it) }
+                }
+            simulateFix(fakeLocation(latitude = 2.0, elapsedRealtimeNanos = 10_000_000_000L))
+            advanceTimeBy(GPS_SILENCE_MS - 1)
+            simulateFix(
+                fakeLocation(latitude = 3.0, elapsedRealtimeNanos = 11_000_000_000L),
+                LocationManager.NETWORK_PROVIDER,
+            )
+            assertEquals(listOf(2.0), fixes.map { it.latitude })
+
+            advanceTimeBy(1)
+            runCurrent()
+            simulateFix(
+                fakeLocation(latitude = 4.0, elapsedRealtimeNanos = 12_000_000_000L),
+                LocationManager.NETWORK_PROVIDER,
+            )
+            assertEquals(listOf(2.0, 4.0), fixes.map { it.latitude })
+
+            simulateFix(fakeLocation(latitude = 5.0, elapsedRealtimeNanos = 13_000_000_000L))
+            simulateFix(
+                fakeLocation(latitude = 6.0, elapsedRealtimeNanos = 14_000_000_000L),
+                LocationManager.NETWORK_PROVIDER,
+            )
+            assertEquals(listOf(2.0, 4.0, 5.0), fixes.map { it.latitude })
+
+            collectJob.cancel()
+        }
+
+    @Test
+    fun `a gps fix inside the silence window restarts it`() =
+        runTest {
+            val repository = repositoryFor(MutableStateFlow(LocationSettings.Default))
+            val fixes = mutableListOf<android.location.Location>()
+            val collectJob =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    repository.locationFlow().filterNotNull().collect { fixes.add(it) }
+                }
+            simulateFix(fakeLocation(latitude = 2.0, elapsedRealtimeNanos = 10_000_000_000L))
+            advanceTimeBy(GPS_SILENCE_MS - 1)
+            simulateFix(fakeLocation(latitude = 3.0, elapsedRealtimeNanos = 11_000_000_000L))
+            advanceTimeBy(GPS_SILENCE_MS - 1)
+            simulateFix(
+                fakeLocation(latitude = 4.0, elapsedRealtimeNanos = 12_000_000_000L),
+                LocationManager.NETWORK_PROVIDER,
+            )
+
+            assertEquals(listOf(2.0, 3.0), fixes.map { it.latitude })
+
+            collectJob.cancel()
+        }
+
+    @Test
+    fun `keeps the network provider when gps cannot be registered`() =
+        runTest {
+            val locationManager = checkNotNull(application.getSystemService<LocationManager>())
+            shadowOf(locationManager).setProviderEnabled(LocationManager.GPS_PROVIDER, false)
+            shadowOf(locationManager).removeProvider(LocationManager.GPS_PROVIDER)
+            val repository = repositoryFor(MutableStateFlow(LocationSettings.Default))
+            val fixes = mutableListOf<android.location.Location>()
+            val collectJob =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    repository.locationFlow().filterNotNull().collect { fixes.add(it) }
+                }
+
+            simulateFix(
+                fakeLocation(latitude = 1.0, elapsedRealtimeNanos = 10_000_000_000L),
+                LocationManager.NETWORK_PROVIDER,
+            )
+            simulateFix(
+                fakeLocation(latitude = 2.0, elapsedRealtimeNanos = 11_000_000_000L),
+                LocationManager.NETWORK_PROVIDER,
+            )
+
+            assertEquals(listOf(1.0, 2.0), fixes.map { it.latitude })
+
+            collectJob.cancel()
+        }
+
+    @Test
+    fun `a thermal throttle re-registers the listener`() =
+        runTest {
+            val throttle = MutableStateFlow(ThrottleLevel.NONE)
+            val repository =
+                LocationRepository(
+                    application,
+                    flowOf(LocationSettings.Default),
+                    CoroutineScope(UnconfinedTestDispatcher(testScheduler)),
+                    nowElapsedRealtimeNanos = { UPTIME_NANOS },
+                    throttle = throttle,
+                )
+            seedLastKnown(LocationManager.GPS_PROVIDER, fakeLocation())
+            val fixes = mutableListOf<android.location.Location>()
+            val collectJob =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    repository.locationFlow().filterNotNull().collect { fixes.add(it) }
+                }
+            assertEquals(1, fixes.size)
+
+            throttle.value = ThrottleLevel.LIGHT
+            assertEquals(2, fixes.size, "the throttle did not re-register (re-seed)")
+            // Another step with the same location effect must not re-register.
+            throttle.value = ThrottleLevel.MODERATE
+            assertEquals(2, fixes.size)
+
+            collectJob.cancel()
+        }
+
     private fun TestScope.repositoryFor(settings: MutableStateFlow<LocationSettings>): LocationRepository =
         LocationRepository(
             application,
@@ -327,10 +472,13 @@ class LocationRepositoryTest {
     // fix's provider (GPS here, matching the repository's GPS_PROVIDER registration).
     // The shadow posts the callback to the registration's main Looper, so idle it
     // to run the delivery (the coroutine Main override does not drive that Handler).
-    private fun simulateFix(location: android.location.Location) {
+    private fun simulateFix(
+        location: android.location.Location,
+        provider: String = LocationManager.GPS_PROVIDER,
+    ) {
         val locationManager = checkNotNull(application.getSystemService<LocationManager>())
         shadowOf(locationManager).simulateLocation(
-            android.location.Location(location).apply { provider = LocationManager.GPS_PROVIDER },
+            android.location.Location(location).apply { this.provider = provider },
         )
         shadowOf(android.os.Looper.getMainLooper()).idle()
     }

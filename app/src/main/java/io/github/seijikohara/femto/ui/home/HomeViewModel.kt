@@ -38,6 +38,7 @@ import io.github.seijikohara.femto.data.music.MusicCommand
 import io.github.seijikohara.femto.data.music.MusicSessionRepository
 import io.github.seijikohara.femto.data.system.SystemStatus
 import io.github.seijikohara.femto.data.system.SystemStatusRepository
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.data.update.UpdateManifest
 import io.github.seijikohara.femto.data.update.UpdatePreferences
 import io.github.seijikohara.femto.data.update.UpdateRepository
@@ -86,6 +87,9 @@ internal class HomeViewModel(
     // always-online so previews and tests that do not exercise recovery are
     // unaffected.
     private val onlineFlow: Flow<Boolean> = flowOf(ASSUMED_ONLINE),
+    // How much load the launcher sheds at the device's thermal status
+    // (LocationGraph.throttleLevel); backs [mapThrottle].
+    private val throttleFlow: Flow<ThrottleLevel> = flowOf(ThrottleLevel.NONE),
     // The updater's state; drives the dock's update badge and the update prompt.
     // Defaults to a build that never checks, so previews and tests that do not
     // exercise either are unaffected.
@@ -185,6 +189,17 @@ internal class HomeViewModel(
         onlineFlow
             .catchAsDefault(TAG, "connectivity", ASSUMED_ONLINE)
             .stateIn(viewModelScope, WhileUiSubscribed, ASSUMED_ONLINE)
+
+    /**
+     * The thermal throttle for the live map (WebMapView). Its own state, apart
+     * from [uiState], for the reason [online] is: a level change must reach the
+     * map at once, not when the slowest dashboard source speaks again. Starts
+     * unthrottled.
+     */
+    val mapThrottle: StateFlow<ThrottleLevel> =
+        throttleFlow
+            .catchAsDefault(TAG, "thermal throttle", ThrottleLevel.NONE)
+            .stateIn(viewModelScope, WhileUiSubscribed, ThrottleLevel.NONE)
 
     /**
      * The build the dashboard's update prompt asks about, or null: an offer
@@ -506,6 +521,7 @@ internal class HomeViewModelFactory(
             systemStatusFlow = systemStatus.statusFlow(),
             tripStateFlow = locationGraph.tripState,
             onlineFlow = systemStatus.onlineFlow(),
+            throttleFlow = locationGraph.throttleLevel,
             // The first collection here is what starts the updater and its daily
             // check: the dashboard subscribes once onCreate has returned, and
             // observe() resolves the updater off the main thread, so neither the

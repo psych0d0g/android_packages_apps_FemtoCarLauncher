@@ -60,6 +60,7 @@ import io.github.seijikohara.femto.data.display.GoogleMapsRendering
 import io.github.seijikohara.femto.data.display.MapBackend
 import io.github.seijikohara.femto.data.display.MapStyleSetting
 import io.github.seijikohara.femto.data.map.MapRuntimeSignals
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.ui.theme.FemtoIcon
 import io.github.seijikohara.femto.ui.theme.FemtoTheme
 import io.github.seijikohara.femto.ui.theme.LocalFemtoDarkTheme
@@ -133,7 +134,8 @@ import kotlinx.coroutines.delay
  * nudges the map to re-measure/repaint; the WebView is paused only on ON_STOP (a
  * visible WebView paused on ON_PAUSE can drop its GL context). While [covered]
  * (a dashboard panel over the map) the WebView stays resumed but the page holds
- * its frames and receives no fixes.
+ * its frames and receives no fixes. A SEVERE [throttle] holds the page the same way,
+ * and a MODERATE one paces the fixes pushed to it (see [rememberPacedLocation]).
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -155,6 +157,10 @@ internal fun WebMapView(
     // page holds its frames (setMapPaused), so a hidden map stops easing and
     // rendering; the latest fix is pushed again on uncover.
     covered: Boolean = false,
+    // The thermal throttle (data/thermal): MODERATE paces the camera pushes (MapPanel's
+    // [ThrottleLevel.mapCameraIntervalMs]) and SEVERE freezes the page like [covered]
+    // does, so nothing renders until the device has cooled down.
+    throttle: ThrottleLevel = ThrottleLevel.NONE,
 ) {
     val context = LocalContext.current
     // The bridge object below is registered once per WebView instance and would
@@ -793,16 +799,20 @@ internal fun WebMapView(
     // current state to the page.
     // Declared before the camera push so an uncover resumes the page's frames
     // before the re-pushed fix starts its move.
-    LaunchedEffect(webView, pageReady.value, covered) {
+    // Frozen by the thermal throttle or hidden behind a panel: the page holds its frames
+    // and gets no fixes either way, and the latest fix is pushed on release.
+    val paused = covered || throttle.freezesMap
+    val pacedLocation = rememberPacedLocation(location, throttle.mapCameraIntervalMs)
+    LaunchedEffect(webView, pageReady.value, paused) {
         if (!pageReady.value) return@LaunchedEffect
-        webView.evaluateJavascript("window.setMapPaused && setMapPaused($covered)", null)
+        webView.evaluateJavascript("window.setMapPaused && setMapPaused($paused)", null)
     }
     LaunchedEffect(
         webView,
         pageReady.value,
-        covered,
-        location.latitude,
-        location.longitude,
+        paused,
+        pacedLocation.latitude,
+        pacedLocation.longitude,
         mapConfig.zoom,
         mapConfig.tiltDeg,
         mapConfig.markerPos,
@@ -811,11 +821,12 @@ internal fun WebMapView(
         mapConfig.leftSafeFraction,
         markerColor,
     ) {
-        if (!pageReady.value || covered) return@LaunchedEffect
-        val bearing = location.carriedBearing(bearingHolder)
+        if (!pageReady.value || paused) return@LaunchedEffect
+        val bearing = pacedLocation.carriedBearing(bearingHolder)
         webView.evaluateJavascript(
             "window.updateCamera && updateCamera(" +
-                "${location.latitude}, ${location.longitude}, $bearing, ${mapConfig.zoom}, ${mapConfig.tiltDeg}, " +
+                "${pacedLocation.latitude}, ${pacedLocation.longitude}, $bearing, " +
+                "${mapConfig.zoom}, ${mapConfig.tiltDeg}, " +
                 "${mapConfig.markerPos}, ${mapConfig.bottomSafeFraction}, ${mapConfig.rightSafeFraction}, " +
                 "${mapConfig.leftSafeFraction}, '$markerColor')",
             null,

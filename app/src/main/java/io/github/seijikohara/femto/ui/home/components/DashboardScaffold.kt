@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.data.display.DockPosition
 import io.github.seijikohara.femto.data.display.DockWidth
 import io.github.seijikohara.femto.data.display.DriverSide
@@ -193,6 +194,8 @@ internal fun DashboardScaffold(
     // The live map's connectivity reading (HomeViewModel.online), forwarded to
     // MapPanel.
     online: Boolean = true,
+    // The thermal throttle (HomeViewModel.mapThrottle), forwarded to MapPanel.
+    mapThrottle: ThrottleLevel = ThrottleLevel.NONE,
     // The video window (issue #390): its state, its events, and the player's
     // surface. Off by default, so every caller that does not show it lays out
     // as before.
@@ -227,6 +230,7 @@ internal fun DashboardScaffold(
     clock = clock,
     mapSurface = mapSurface,
     online = online,
+    mapThrottle = mapThrottle,
     video = video,
     videoPictureVisible = videoPictureVisible,
     onVideoAction = onVideoAction,
@@ -264,6 +268,7 @@ private fun DashboardContent(
     // draw the self-marker where the WebView would (see MapPanel.mapSurface).
     mapSurface: (@Composable (Location, MapConfig) -> Unit)? = null,
     online: Boolean = true,
+    mapThrottle: ThrottleLevel = ThrottleLevel.NONE,
     video: VideoUiState = VideoUiState.Off,
     videoPictureVisible: Boolean = false,
     onVideoAction: (VideoAction) -> Unit = {},
@@ -484,6 +489,7 @@ private fun DashboardContent(
         modifier = Modifier.fillMaxSize().hazeSource(hazeState),
         recenterNonce = recenterNonce,
         online = online,
+        throttle = mapThrottle,
         onFollowChange = { following = it },
         onBearingChange = { bearingDeg = it },
         onOpenLicenses = { onAction(HomeAction.OpenLicenses) },

@@ -53,6 +53,7 @@ internal fun HomeRoute(
         viewModel(factory = HomeViewModelFactory(context.applicationContext as Application))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val online by viewModel.online.collectAsStateWithLifecycle()
+    val mapThrottle by viewModel.mapThrottle.collectAsStateWithLifecycle()
     val updatePrompt by viewModel.updatePrompt.collectAsStateWithLifecycle()
     val currentOnEvent by rememberUpdatedState(onEvent)
     LaunchedEffect(viewModel) {
@@ -94,6 +95,7 @@ internal fun HomeRoute(
         spectrum = viewModel.audioSpectrum,
         motionTier = motionTier,
         online = online,
+        mapThrottle = mapThrottle,
         updatePrompt = updatePrompt,
         sheetOpen = sheetOpen,
         fullscreen = fullscreen,

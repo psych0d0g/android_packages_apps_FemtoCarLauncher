@@ -201,6 +201,7 @@ internal class SettingsViewModel(
                 tripAutoReset = location.tripAutoReset,
                 trackRecordingEnabled = location.trackRecordingEnabled,
                 trackRetention = location.trackRetention,
+                thermalThrottleEnabled = location.thermalThrottleEnabled,
                 availableCalendars = catalog.calendars,
                 hiddenCalendarIds = hiddenCalendars,
                 hasCalendarAccess = catalog.hasAccess,
@@ -490,6 +491,10 @@ internal class SettingsViewModel(
 
                 is SettingsAction.SetTrackRecording -> {
                     locationPreferences.setTrackRecordingEnabled(action.value)
+                }
+
+                is SettingsAction.SetThermalThrottle -> {
+                    locationPreferences.setThermalThrottleEnabled(action.value)
                 }
 
                 is SettingsAction.SetTrackRetention -> {

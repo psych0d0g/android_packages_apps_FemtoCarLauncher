@@ -61,6 +61,13 @@ internal const val DEFAULT_BACKGROUND_RANGING_ENABLED = false
  */
 internal const val DEFAULT_TRACK_RECORDING_ENABLED = true
 
+/**
+ * Thermal throttling is on by default: it only acts once the platform reports a
+ * warming device, and it exists because head units with weak cooling reach
+ * thermal shutdown with the live map and 1 Hz high-accuracy GNSS running.
+ */
+internal const val DEFAULT_THERMAL_THROTTLE_ENABLED = true
+
 private const val MILLIS_PER_MINUTE = 60L * 1_000
 private const val MILLIS_PER_HOUR = 60 * MILLIS_PER_MINUTE
 private const val MILLIS_PER_DAY = 24 * MILLIS_PER_HOUR
@@ -131,6 +138,7 @@ internal data class LocationSettings(
     val tripAutoReset: TripAutoResetSetting,
     val trackRecordingEnabled: Boolean,
     val trackRetention: TrackRetentionSetting,
+    val thermalThrottleEnabled: Boolean,
 ) {
     companion object {
         val Default =
@@ -142,6 +150,7 @@ internal data class LocationSettings(
                 tripAutoReset = TripAutoResetSetting.Default,
                 trackRecordingEnabled = DEFAULT_TRACK_RECORDING_ENABLED,
                 trackRetention = TrackRetentionSetting.Default,
+                thermalThrottleEnabled = DEFAULT_THERMAL_THROTTLE_ENABLED,
             )
     }
 }
@@ -167,6 +176,8 @@ internal interface LocationSettingsStore {
     suspend fun setTrackRecordingEnabled(value: Boolean)
 
     suspend fun setTrackRetention(value: TrackRetentionSetting)
+
+    suspend fun setThermalThrottleEnabled(value: Boolean)
 
     /** Restore every location setting to [LocationSettings.Default]. */
     suspend fun resetToDefaults()
@@ -194,6 +205,8 @@ internal class LocationPreferences(
                     trackRecordingEnabled =
                         prefs[TRACK_RECORDING_KEY] ?: DEFAULT_TRACK_RECORDING_ENABLED,
                     trackRetention = prefs[TRACK_RETENTION_KEY].toEnumOr(TrackRetentionSetting.Default),
+                    thermalThrottleEnabled =
+                        prefs[THERMAL_THROTTLE_KEY] ?: DEFAULT_THERMAL_THROTTLE_ENABLED,
                 )
             }
 
@@ -227,6 +240,10 @@ internal class LocationPreferences(
         context.locationDataStore.editOrLog(TAG) { it[TRACK_RETENTION_KEY] = value.name }
     }
 
+    override suspend fun setThermalThrottleEnabled(value: Boolean) {
+        context.locationDataStore.editOrLog(TAG) { it[THERMAL_THROTTLE_KEY] = value }
+    }
+
     // Clearing every key makes the read path fall back to its per-field defaults,
     // which are kept identical to LocationSettings.Default — so a reset restores
     // the defaults without duplicating the default literals here.
@@ -242,5 +259,28 @@ internal class LocationPreferences(
         val TRIP_AUTO_RESET_KEY = stringPreferencesKey("trip_auto_reset")
         val TRACK_RECORDING_KEY = booleanPreferencesKey("track_recording_enabled")
         val TRACK_RETENTION_KEY = stringPreferencesKey("track_retention")
+        val THERMAL_THROTTLE_KEY = booleanPreferencesKey("thermal_throttle_enabled")
     }
 }
+
+// While the device is warm (ThrottleLevel.throttlesLocation) the request is
+// slowed and its quality capped: the interval is at least this long and the
+// quality at most BALANCED, whichever of that and the user's value is weaker.
+internal const val THERMAL_MIN_LOCATION_INTERVAL_MS = 5_000L
+internal val ThermalMaxLocationQuality = LocationQualitySetting.BALANCED
+
+/**
+ * These settings as the platform request should see them while the device is
+ * [throttled]: the interval is at least [THERMAL_MIN_LOCATION_INTERVAL_MS] and
+ * the quality at most [ThermalMaxLocationQuality]. [LocationQualitySetting]
+ * is declared strongest first, so the weaker of two is the later one.
+ */
+internal fun LocationSettings.throttledBy(throttled: Boolean): LocationSettings =
+    if (throttled) {
+        copy(
+            intervalMillis = maxOf(intervalMillis, THERMAL_MIN_LOCATION_INTERVAL_MS),
+            quality = maxOf(quality, ThermalMaxLocationQuality),
+        )
+    } else {
+        this
+    }

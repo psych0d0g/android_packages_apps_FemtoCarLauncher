@@ -443,6 +443,8 @@
     <string name="settings_group_location_min_distance">Mindestabstand</string>
     <string name="settings_location_min_distance_value">%1$d m</string>
     <string name="settings_location_min_distance_desc">Updates überspringen, die näher als dieser Wert an der letzten Position liegen; 0 liefert jeden Fix.</string>
+    <string name="settings_group_thermal_throttle">Bei Hitze Last verringern</string>
+    <string name="settings_thermal_throttle_desc">Folgt dem Thermal-Status des Systems. Wird das Gerät warm, kommen Positionsupdates seltener und mit ausgewogener Genauigkeit. Wird es heißer, führt die Karte dem Fahrzeug seltener nach, und bei kritischen Stufen wird sie bis zum Abkühlen nicht mehr neu gezeichnet. Geschwindigkeit und die übrigen Werte laufen weiter.</string>
     <string name="settings_group_background_ranging">Messung im Hintergrund</string>
     <string name="settings_background_ranging_desc">Strecke und Durchschnittsgeschwindigkeit weitermessen, während eine andere App läuft, etwa die Navigation. Nutzt dauerhaft GPS mit einer laufenden Benachrichtigung und braucht daher mehr Strom.</string>
     <string name="settings_group_trip_auto_reset">Neue Fahrt automatisch beginnen</string>
