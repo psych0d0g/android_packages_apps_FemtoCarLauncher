@@ -20,7 +20,6 @@ import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -39,6 +38,8 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 
 private const val TAG = "LocationRepository"
+
+private const val NANOS_PER_MS = 1_000_000L
 
 internal class LocationRepository(
     private val context: Context,
@@ -68,8 +69,10 @@ internal class LocationRepository(
     // overwrites it. A stale fix is strictly better than no fix for an at-a-glance dashboard.
     //
     // GPS_PROVIDER is always registered; NETWORK_PROVIDER only while [NetworkProviderDemand]
-    // wants it: until the first live GPS fix, again after [GPS_SILENCE_MS] without one
-    // (until the next), and for good when GPS cannot be registered. A registered network
+    // wants it: until the first live GPS fix, again once the GPS provider's last-known fix is
+    // older than [GPS_SILENCE_MS] (polled every [GPS_POLL_MS]; see
+    // [NetworkProviderDemand.onGpsAge] for why listener deliveries cannot be the signal),
+    // and for good when GPS cannot be registered. A registered network
     // provider makes the platform's network location service run a Wi-Fi scan every ~20 s,
     // which on a head unit with its own antenna only pays off for the first fix. The
     // fallback keeps the ACCESS_COARSE_LOCATION manifest contract: a coarse-only
@@ -98,7 +101,6 @@ internal class LocationRepository(
             var seeded = false
             var demand = NetworkProviderDemand()
             var networkRegistered = false
-            var silenceWatchdog: Job? = null
 
             fun register(
                 provider: String,
@@ -135,15 +137,17 @@ internal class LocationRepository(
                 LocationListenerCompat { location ->
                     trySend(location)
                     demand = demand.onGpsFix()
-                    silenceWatchdog?.cancel()
-                    silenceWatchdog =
-                        launch {
-                            delay(GPS_SILENCE_MS)
-                            demand = demand.onGpsSilence()
-                            syncNetwork()
-                        }
                     syncNetwork()
                 }
+
+            // Age of the GPS provider's newest fix, or null when it never fixed or the
+            // read fails. Not the listener's own deliveries: the request's minimum update
+            // distance withholds those while parked, although the chip keeps fixing.
+            fun gpsFixAgeMs(): Long? =
+                runCatching { locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER) }
+                    .onFailure { logProviderFailure("getLastKnownLocation", LocationManager.GPS_PROVIDER, it) }
+                    .getOrNull()
+                    ?.let { (nowElapsedRealtimeNanos() - it.elapsedRealtimeNanos) / NANOS_PER_MS }
 
             listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).forEach { provider ->
                 runCatching {
@@ -157,7 +161,17 @@ internal class LocationRepository(
             }
 
             demand = demand.copy(gpsRegistered = register(LocationManager.GPS_PROVIDER, gpsListener))
-            syncNetwork()
+            if (demand.gpsRegistered) {
+                launch {
+                    while (true) {
+                        demand = demand.onGpsAge(gpsFixAgeMs())
+                        syncNetwork()
+                        delay(GPS_POLL_MS)
+                    }
+                }
+            } else {
+                syncNetwork()
+            }
 
             if (!seeded) trySend(null)
 

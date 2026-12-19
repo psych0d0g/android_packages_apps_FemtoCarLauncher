@@ -1,6 +1,7 @@
 package io.github.seijikohara.femto.data.location
 
 import org.junit.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -37,5 +38,36 @@ class NetworkProviderDemandTest {
 
         assertTrue(demand.networkWanted)
         assertTrue(demand.onGpsFix().networkWanted)
+    }
+
+    @Test
+    fun `a fresh gps fix age counts as a live fix`() {
+        assertFalse(NetworkProviderDemand().onGpsAge(GPS_SILENCE_MS).networkWanted)
+    }
+
+    @Test
+    fun `an old gps fix age after a fix counts as silence`() {
+        assertTrue(NetworkProviderDemand().onGpsFix().onGpsAge(GPS_SILENCE_MS + 1).networkWanted)
+    }
+
+    @Test
+    fun `a gps provider that never fixed leaves the first-fix wait alone`() {
+        assertEquals(NetworkProviderDemand(), NetworkProviderDemand().onGpsAge(null))
+    }
+
+    @Test
+    fun `a stale gps fix age before the first live fix keeps waiting for it`() {
+        assertTrue(NetworkProviderDemand().onGpsAge(GPS_SILENCE_MS + 1).networkWanted)
+    }
+
+    @Test
+    fun `a fresh gps fix age ends the silence`() {
+        assertFalse(
+            NetworkProviderDemand()
+                .onGpsFix()
+                .onGpsSilence()
+                .onGpsAge(0L)
+                .networkWanted,
+        )
     }
 }

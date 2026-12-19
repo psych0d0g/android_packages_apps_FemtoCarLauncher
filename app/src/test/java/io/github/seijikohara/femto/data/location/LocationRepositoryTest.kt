@@ -21,7 +21,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -175,7 +174,7 @@ class LocationRepositoryTest {
                 launch(UnconfinedTestDispatcher(testScheduler)) {
                     repository.locationFlow().filterNotNull().collect { fixes.add(it) }
                 }
-            advanceUntilIdle()
+            runCurrent()
 
             // The initial registration forwarded the cached fix once.
             assertEquals(1, fixes.size)
@@ -183,7 +182,7 @@ class LocationRepositoryTest {
             // A runtime grant landing while foreground nudges refreshes; the raw flow
             // must re-run its per-provider registration, re-seeding getLastKnownLocation.
             SystemPermissionSignals.refreshes.emit(Unit)
-            advanceUntilIdle()
+            runCurrent()
 
             // The re-registration forwards the cached fix a second time. Without the
             // refresh trigger the raw flow never re-runs, so the count stays at 1.
@@ -214,7 +213,7 @@ class LocationRepositoryTest {
                 launch(UnconfinedTestDispatcher(testScheduler)) {
                     repository.locationFlow().collect { emissions.add(it) }
                 }
-            advanceUntilIdle()
+            runCurrent()
 
             assertEquals(listOf<android.location.Location?>(null), emissions)
 
@@ -241,7 +240,7 @@ class LocationRepositoryTest {
                 launch(UnconfinedTestDispatcher(testScheduler)) {
                     repository.locationFlow().collect { emissions.add(it) }
                 }
-            advanceUntilIdle()
+            runCurrent()
 
             assertEquals(1, emissions.size)
             assertEquals(10.0, emissions.single()?.latitude)
@@ -262,7 +261,7 @@ class LocationRepositoryTest {
                 }
 
             simulateFix(fakeLocation(latitude = 20.0, elapsedRealtimeNanos = 10_000_000_000L))
-            advanceUntilIdle()
+            runCurrent()
             assertEquals(20.0, fixes.last().latitude, 0.0)
 
             // The replayed cached fix a re-subscribe seeds: the NETWORK cache is
@@ -271,7 +270,7 @@ class LocationRepositoryTest {
             // the hero numeral (issue #351).
             reRegister(settings)
             simulateFix(fakeLocation(latitude = 10.0, elapsedRealtimeNanos = 1_000_000_000L))
-            advanceUntilIdle()
+            runCurrent()
 
             assertTrue(fixes.none { it.latitude == 10.0 }, "the replayed older fix reached consumers")
             assertEquals(20.0, fixes.last().latitude, 0.0)
@@ -296,13 +295,13 @@ class LocationRepositoryTest {
                 }
 
             simulateFix(fakeLocation(latitude = 30.0, elapsedRealtimeNanos = EPOCH_STAMP_NANOS))
-            advanceUntilIdle()
+            runCurrent()
             // Forwarded: a broken clock says nothing about where the vehicle is.
             assertEquals(30.0, fixes.last().latitude, 0.0)
 
             reRegister(settings)
             simulateFix(fakeLocation(latitude = 40.0, elapsedRealtimeNanos = 20_000_000_000L))
-            advanceUntilIdle()
+            runCurrent()
 
             assertEquals(40.0, fixes.last().latitude, 0.0, "a genuine fix was starved by the bogus stamp")
 
@@ -323,7 +322,7 @@ class LocationRepositoryTest {
                 fakeLocation(latitude = 1.0, elapsedRealtimeNanos = 10_000_000_000L),
                 LocationManager.NETWORK_PROVIDER,
             )
-            advanceUntilIdle()
+            runCurrent()
             assertEquals(listOf(1.0), fixes.map { it.latitude })
 
             simulateFix(fakeLocation(latitude = 2.0, elapsedRealtimeNanos = 11_000_000_000L))
@@ -331,7 +330,7 @@ class LocationRepositoryTest {
                 fakeLocation(latitude = 3.0, elapsedRealtimeNanos = 12_000_000_000L),
                 LocationManager.NETWORK_PROVIDER,
             )
-            advanceUntilIdle()
+            runCurrent()
             assertEquals(listOf(1.0, 2.0), fixes.map { it.latitude })
 
             collectJob.cancel()
@@ -346,27 +345,19 @@ class LocationRepositoryTest {
                 launch(UnconfinedTestDispatcher(testScheduler)) {
                     repository.locationFlow().filterNotNull().collect { fixes.add(it) }
                 }
-            simulateFix(fakeLocation(latitude = 2.0, elapsedRealtimeNanos = 10_000_000_000L))
-            advanceTimeBy(GPS_SILENCE_MS - 1)
-            simulateFix(
-                fakeLocation(latitude = 3.0, elapsedRealtimeNanos = 11_000_000_000L),
-                LocationManager.NETWORK_PROVIDER,
-            )
+            simulateFix(fixNow(latitude = 2.0))
+            advanceTimeBy(GPS_SILENCE_MS)
+            runCurrent()
+            simulateFix(fixNow(latitude = 3.0), LocationManager.NETWORK_PROVIDER)
             assertEquals(listOf(2.0), fixes.map { it.latitude })
 
-            advanceTimeBy(1)
+            advanceTimeBy(GPS_POLL_MS)
             runCurrent()
-            simulateFix(
-                fakeLocation(latitude = 4.0, elapsedRealtimeNanos = 12_000_000_000L),
-                LocationManager.NETWORK_PROVIDER,
-            )
+            simulateFix(fixNow(latitude = 4.0), LocationManager.NETWORK_PROVIDER)
             assertEquals(listOf(2.0, 4.0), fixes.map { it.latitude })
 
-            simulateFix(fakeLocation(latitude = 5.0, elapsedRealtimeNanos = 13_000_000_000L))
-            simulateFix(
-                fakeLocation(latitude = 6.0, elapsedRealtimeNanos = 14_000_000_000L),
-                LocationManager.NETWORK_PROVIDER,
-            )
+            simulateFix(fixNow(latitude = 5.0))
+            simulateFix(fixNow(latitude = 6.0), LocationManager.NETWORK_PROVIDER)
             assertEquals(listOf(2.0, 4.0, 5.0), fixes.map { it.latitude })
 
             collectJob.cancel()
@@ -381,16 +372,58 @@ class LocationRepositoryTest {
                 launch(UnconfinedTestDispatcher(testScheduler)) {
                     repository.locationFlow().filterNotNull().collect { fixes.add(it) }
                 }
-            simulateFix(fakeLocation(latitude = 2.0, elapsedRealtimeNanos = 10_000_000_000L))
+            simulateFix(fixNow(latitude = 2.0))
             advanceTimeBy(GPS_SILENCE_MS - 1)
-            simulateFix(fakeLocation(latitude = 3.0, elapsedRealtimeNanos = 11_000_000_000L))
+            simulateFix(fixNow(latitude = 3.0))
             advanceTimeBy(GPS_SILENCE_MS - 1)
-            simulateFix(
-                fakeLocation(latitude = 4.0, elapsedRealtimeNanos = 12_000_000_000L),
-                LocationManager.NETWORK_PROVIDER,
-            )
+            simulateFix(fixNow(latitude = 4.0), LocationManager.NETWORK_PROVIDER)
 
             assertEquals(listOf(2.0, 3.0), fixes.map { it.latitude })
+
+            collectJob.cancel()
+        }
+
+    // The request's minimum update distance withholds deliveries from a parked car while the
+    // chip keeps fixing; only the provider's last-known fix (stored before that per-listener
+    // filtering) shows the chip alive.
+    @Test
+    fun `a fresh gps last-known fix without deliveries keeps the network provider released`() =
+        runTest {
+            val repository = repositoryFor(MutableStateFlow(LocationSettings.Default))
+            val fixes = mutableListOf<android.location.Location>()
+            val collectJob =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    repository.locationFlow().filterNotNull().collect { fixes.add(it) }
+                }
+            simulateFix(fixNow(latitude = 2.0))
+            repeat(6) {
+                advanceTimeBy(GPS_SILENCE_MS / 2)
+                seedLastKnown(LocationManager.GPS_PROVIDER, fixNow(latitude = 2.0))
+            }
+            runCurrent()
+            simulateFix(fixNow(latitude = 3.0), LocationManager.NETWORK_PROVIDER)
+
+            assertEquals(listOf(2.0), fixes.map { it.latitude })
+
+            collectJob.cancel()
+        }
+
+    @Test
+    fun `a fresh gps last-known fix releases the network provider before any delivery`() =
+        runTest {
+            val repository = repositoryFor(MutableStateFlow(LocationSettings.Default))
+            val fixes = mutableListOf<android.location.Location>()
+            val collectJob =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    repository.locationFlow().filterNotNull().collect { fixes.add(it) }
+                }
+            simulateFix(fixNow(latitude = 1.0), LocationManager.NETWORK_PROVIDER)
+            seedLastKnown(LocationManager.GPS_PROVIDER, fixNow(latitude = 2.0))
+            advanceTimeBy(GPS_POLL_MS)
+            runCurrent()
+            simulateFix(fixNow(latitude = 3.0), LocationManager.NETWORK_PROVIDER)
+
+            assertEquals(listOf(1.0), fixes.map { it.latitude })
 
             collectJob.cancel()
         }
@@ -456,8 +489,15 @@ class LocationRepositoryTest {
             application,
             settings,
             CoroutineScope(UnconfinedTestDispatcher(testScheduler)),
-            nowElapsedRealtimeNanos = { UPTIME_NANOS },
+            nowElapsedRealtimeNanos = { clockNanos() },
         )
+
+    // The repository's boot clock follows the test scheduler, so silence is judged on
+    // virtual time: a fix stamped now ages as the test advances.
+    private fun TestScope.clockNanos(): Long = UPTIME_NANOS + testScheduler.currentTime * NANOS_PER_MS
+
+    private fun TestScope.fixNow(latitude: Double): android.location.Location =
+        fakeLocation(latitude = latitude, elapsedRealtimeNanos = clockNanos())
 
     // ShadowLocationManager drops a fix whose elapsedRealtimeNanos regresses below the
     // last one IT delivered, so an out-of-order fix cannot reach the repository through
@@ -496,6 +536,8 @@ class LocationRepositoryTest {
     }
 
     private companion object {
+        const val NANOS_PER_MS = 1_000_000L
+
         // A plausible head-unit uptime: every test stamp below sits under it, so
         // the recency baseline advances the way it does on a real boot clock.
         const val UPTIME_NANOS = 60_000_000_000L
