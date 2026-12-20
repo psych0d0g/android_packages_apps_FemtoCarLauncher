@@ -159,6 +159,7 @@
     <string name="nav_browser">Trình duyệt</string>
     <string name="nav_assistant">Trợ lý</string>
     <string name="nav_settings">Cài đặt</string>
+    <string name="nav_power">Khởi động lại</string>
     <string name="destination_title">Điểm đến</string>
     <string name="destination_open_maps">Mở ứng dụng bản đồ</string>
     <string name="destination_query_hint">Tìm địa điểm hoặc địa chỉ</string>
@@ -234,6 +235,9 @@
     <string name="status_battery_charging">Pin đang sạc</string>
     <string name="status_battery_level">Pin %1$d%%</string>
     <string name="status_battery_level_charging">Pin %1$d%%, đang sạc</string>
+    <string name="status_supply">Điện áp nguồn</string>
+    <string name="status_supply_level">Điện áp nguồn %1$.1f V</string>
+    <string name="status_supply_low">Điện áp nguồn thấp, %1$.1f V</string>
     <string name="battery_percent">%1$d%%</string>
     <string name="drawer_no_apps">Chưa cài đặt ứng dụng nào</string>
     <string name="drawer_load_error">Không tải được ứng dụng</string>

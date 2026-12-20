@@ -28,7 +28,9 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.seijikohara.femto.R
 import io.github.seijikohara.femto.data.display.DockPosition
 import io.github.seijikohara.femto.data.dock.DockNavId
+import io.github.seijikohara.femto.data.dock.mergeVisibleOrder
 import io.github.seijikohara.femto.testfixtures.DashboardGeometries
+import io.github.seijikohara.femto.testfixtures.UpstreamDockConfig
 import io.github.seijikohara.femto.testfixtures.countOf
 import io.github.seijikohara.femto.testfixtures.fakeSystemStatus
 import io.github.seijikohara.femto.testfixtures.lift
@@ -95,6 +97,7 @@ class DashboardDockEditTest {
                         systemStatus = fakeSystemStatus(),
                         onAction = { actions += it },
                         position = position,
+                        dockConfig = UpstreamDockConfig,
                     )
                 }
             }
@@ -115,17 +118,20 @@ class DashboardDockEditTest {
         rule.pressAndDrag(tile, by)
         rule.lift(tile)
 
+        val visible = UpstreamDockConfig.visibleNav
         val moved =
-            DockNavId.entries.toMutableList().apply {
-                add(DockNavId.entries.indexOf(to), removeAt(indexOf(from)))
-            }
+            mergeVisibleOrder(
+                fullOrder = DockNavId.entries,
+                hidden = UpstreamDockConfig.navHidden,
+                reorderedVisible = visible.toMutableList().apply { add(visible.indexOf(to), removeAt(indexOf(from))) },
+            )
         assertEquals(listOf<HomeAction>(HomeAction.SetDockNavOrder(moved)), actions)
     }
 
     // The tile in the same row as [id]'s, in the next column of tiles on the screen.
     private fun tileBeside(id: DockNavId): DockNavId? {
         val start = stripIcon(id)
-        return DockNavId.entries.firstOrNull { other ->
+        return UpstreamDockConfig.visibleNav.firstOrNull { other ->
             stripIcon(other).let { it.top == start.top && it.left != start.left }
         }
     }
@@ -141,7 +147,7 @@ class DashboardDockEditTest {
 
         enterEditMode()
 
-        rule.onAllNodesWithContentDescription(hideLabel).assertCountEquals(DockNavId.entries.size)
+        rule.onAllNodesWithContentDescription(hideLabel).assertCountEquals(UpstreamDockConfig.visibleNav.size)
         rule.onNodeWithText(context.getString(R.string.settings_reset_dock)).assertExists()
         rule.onNodeWithText(context.getString(R.string.edit_done)).assertExists()
     }
@@ -180,7 +186,7 @@ class DashboardDockEditTest {
         // The dock fed back its own committed order, as the dashboard does, so a drop re-seeds the strip.
         rule.setContent {
             FemtoTheme {
-                var dockConfig by remember { mutableStateOf(DockConfig()) }
+                var dockConfig by remember { mutableStateOf(UpstreamDockConfig) }
                 DashboardDock(
                     systemStatus = fakeSystemStatus(),
                     onAction = { action ->
@@ -252,7 +258,7 @@ class DashboardDockEditTest {
     private fun assertRailDragAcrossColumns(layoutDirection: LayoutDirection) {
         setDock(DockPosition.LEFT, layoutDirection)
         enterEditMode()
-        val first = DockNavId.entries.first()
+        val first = UpstreamDockConfig.visibleNav.first()
         val beside = tileBeside(first)
         assertNotNull(beside, "no tile beside $first: the tiles do not wrap into columns")
 
@@ -267,7 +273,7 @@ class DashboardDockEditTest {
         enterEditMode()
         val apps = stripIcon(DockNavId.APPS)
         val below =
-            DockNavId.entries.firstOrNull { id ->
+            UpstreamDockConfig.visibleNav.firstOrNull { id ->
                 stripIcon(id).let { it.left == apps.left && it.top > apps.top }
             }
         assertNotNull(below, "no tile below Apps: the tiles do not wrap")
@@ -282,13 +288,13 @@ class DashboardDockEditTest {
     fun right_to_left_dragging_a_tile_down_and_across_moves_it_to_the_slot_below_its_neighbour() {
         setDock(layoutDirection = LayoutDirection.Rtl)
         enterEditMode()
-        val first = DockNavId.entries[0]
-        val neighbour = stripIcon(DockNavId.entries[1])
+        val first = UpstreamDockConfig.visibleNav[0]
+        val neighbour = stripIcon(UpstreamDockConfig.visibleNav[1])
         val below =
-            DockNavId.entries.firstOrNull { id ->
+            UpstreamDockConfig.visibleNav.firstOrNull { id ->
                 stripIcon(id).let { it.left == neighbour.left && it.top > neighbour.top }
             }
-        assertNotNull(below, "no tile below ${DockNavId.entries[1]}: the tiles do not wrap")
+        assertNotNull(below, "no tile below ${UpstreamDockConfig.visibleNav[1]}: the tiles do not wrap")
 
         assertDragOnto(first, below)
     }
@@ -308,8 +314,10 @@ class DashboardDockEditTest {
     fun a_tile_dragged_over_the_edit_actions_draws_above_them() {
         setDock()
         enterEditMode()
-        val last = DockNavId.entries.last()
-        val badge = { rule.onAllNodesWithContentDescription(hideLabel)[DockNavId.entries.lastIndex].getBoundsInRoot() }
+        val last = UpstreamDockConfig.visibleNav.last()
+        val badge = {
+            rule.onAllNodesWithContentDescription(hideLabel)[UpstreamDockConfig.visibleNav.lastIndex].getBoundsInRoot()
+        }
         val reset =
             rule
                 .onNode(hasText(context.getString(R.string.settings_reset_dock)) and hasClickAction())

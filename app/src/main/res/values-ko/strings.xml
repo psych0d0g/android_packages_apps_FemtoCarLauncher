@@ -159,6 +159,7 @@
     <string name="nav_browser">브라우저</string>
     <string name="nav_assistant">어시스턴트</string>
     <string name="nav_settings">설정</string>
+    <string name="nav_power">다시 시작</string>
     <string name="destination_title">목적지</string>
     <string name="destination_open_maps">지도 앱 열기</string>
     <string name="destination_query_hint">장소 또는 주소 검색</string>
@@ -234,6 +235,9 @@
     <string name="status_battery_charging">배터리 충전 중</string>
     <string name="status_battery_level">배터리 %1$d%%</string>
     <string name="status_battery_level_charging">배터리 %1$d%%, 충전 중</string>
+    <string name="status_supply">전원 전압</string>
+    <string name="status_supply_level">전원 전압 %1$.1f V</string>
+    <string name="status_supply_low">전원 전압 낮음, %1$.1f V</string>
     <string name="battery_percent">%1$d%%</string>
     <string name="drawer_no_apps">설치된 앱 없음</string>
     <string name="drawer_load_error">앱을 불러올 수 없음</string>

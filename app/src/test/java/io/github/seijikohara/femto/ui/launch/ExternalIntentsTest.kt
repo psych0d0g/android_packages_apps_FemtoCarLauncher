@@ -139,6 +139,9 @@ class ExternalIntentsTest {
             ComponentName("com.example.contacts", "com.example.contacts.ContactsActivity"),
             Intent.ACTION_MAIN,
             Intent.CATEGORY_APP_CONTACTS,
+            // AVIN Avant 4 fork: the launcher itself no longer answers MAIN + LAUNCHER, which is what the selector
+            // start resolves against under checkActivities, so the contacts app carries its own launcher entry.
+            Intent.CATEGORY_LAUNCHER,
         )
 
         intents.launchDialer()

@@ -24,12 +24,13 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.seijikohara.femto.R
 import io.github.seijikohara.femto.data.display.DockPosition
 import io.github.seijikohara.femto.data.display.UiScale
-import io.github.seijikohara.femto.data.dock.DockNavId
 import io.github.seijikohara.femto.testfixtures.DashboardCoverTags
 import io.github.seijikohara.femto.testfixtures.DashboardFixtures
 import io.github.seijikohara.femto.testfixtures.DashboardGeometries
 import io.github.seijikohara.femto.testfixtures.TestDashboard
+import io.github.seijikohara.femto.testfixtures.UpstreamDockConfig
 import io.github.seijikohara.femto.ui.home.components.DashboardTags
+import io.github.seijikohara.femto.ui.home.components.DockConfig
 import io.github.seijikohara.femto.ui.theme.FemtoDimens
 import io.github.seijikohara.femto.ui.theme.FemtoTheme
 import org.junit.Rule
@@ -74,6 +75,12 @@ class DockEditModeLayoutTest {
     @Test
     @Config(qualifiers = DashboardGeometries.HEAD_UNIT_853X512)
     fun `on the head unit the dock holds the edit mode in one row`() = assertEditMode(keepsSize = true)
+
+    // AVIN Avant 4 fork: the fork's nine buttons (CD and Restart added) on the Avant 4's own 1024 dp display.
+    @Test
+    @Config(qualifiers = DashboardGeometries.BUDGET_1024X600)
+    fun `on the 1024 dp head unit the fork's dock holds the edit mode in one row`() =
+        assertEditMode(keepsSize = true, dock = DockConfig())
 
     @Test
     @Config(qualifiers = DashboardGeometries.HEAD_UNIT_853X512)
@@ -152,6 +159,7 @@ class DockEditModeLayoutTest {
         uiScale: UiScale = UiScale.MEDIUM,
         dockPosition: DockPosition = DockPosition.BOTTOM,
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+        dock: DockConfig = UpstreamDockConfig,
     ) {
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
@@ -161,6 +169,7 @@ class DockEditModeLayoutTest {
                         dockPosition = dockPosition,
                         clock = DashboardFixtures.fixedClock,
                         mapSurface = { _, _ -> },
+                        dock = dock,
                     )
                 }
             }
@@ -177,7 +186,7 @@ class DockEditModeLayoutTest {
             States.flatMap { (name, state) ->
                 uiState = state
                 rule.waitForIdle()
-                editModeFailures(name, keepsSize, rail)
+                editModeFailures(name, keepsSize, rail, dock.visibleNav.size)
             }
         assertEquals(emptyList(), failures)
     }
@@ -186,6 +195,7 @@ class DockEditModeLayoutTest {
         case: String,
         keepsSize: Boolean,
         rail: Boolean,
+        navCount: Int,
     ): List<String> {
         val dockNode = rule.onNode(hasTestTag(DashboardTags.DOCK), useUnmergedTree = true).fetchSemanticsNode()
         val dock = dockNode.screenBounds()
@@ -222,8 +232,8 @@ class DockEditModeLayoutTest {
         val targets = tiles.mapIndexed { index, bounds -> "tile $index" to bounds } +
             actions.flatMap { (label, found) -> found.map { label to it } }
         return listOfNotNull(
-            "$case: ${tiles.size} tiles".takeUnless { tiles.size == DockNavId.entries.size },
-            "$case: ${badges.size} hide badges".takeUnless { badges.size == DockNavId.entries.size },
+            "$case: ${tiles.size} tiles".takeUnless { tiles.size == navCount },
+            "$case: ${badges.size} hide badges".takeUnless { badges.size == navCount },
         ) +
             actions.mapNotNull { (label, found) -> "$case: ${found.size} $label".takeUnless { found.size == 1 } } +
             targets.flatMap { (name, bounds) ->

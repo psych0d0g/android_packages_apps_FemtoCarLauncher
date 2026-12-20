@@ -51,6 +51,7 @@ internal class AppsRepository(
         withContext(ioDispatcher) {
             launcherApps
                 .getActivityList(null, Process.myUserHandle())
+                .filterNot { isHidden(it.componentName) }
                 // Isolate per-app resolution: getIcon() can throw
                 // Resources.NotFoundException or OOM on a pathological adaptive
                 // icon. One bad package must not blank the whole grid.
@@ -61,6 +62,10 @@ internal class AppsRepository(
                         }.getOrNull()
                 }.sortedBy { it.label.lowercase() }
         }
+
+    // AVIN Avant 4 fork: the launcher itself and HIDDEN_COMPONENTS stay out of the drawer.
+    private fun isHidden(componentName: ComponentName): Boolean =
+        componentName in HIDDEN_COMPONENTS || componentName.packageName == context.packageName
 
     /**
      * Launch the given activity and report whether it resolved.
@@ -132,6 +137,14 @@ internal class AppsRepository(
 }
 
 private const val TAG = "AppsRepository"
+
+// AVIN Avant 4 fork: activities kept out of the app drawer. microG is a prebuilt
+// system app whose settings activity the system settings tile still needs, so it
+// is hidden here only, not in the package itself.
+private val HIDDEN_COMPONENTS =
+    setOf(
+        ComponentName("com.google.android.gms", "org.microg.gms.ui.SettingsActivity"),
+    )
 
 private const val ICON_PIXELS = 192
 

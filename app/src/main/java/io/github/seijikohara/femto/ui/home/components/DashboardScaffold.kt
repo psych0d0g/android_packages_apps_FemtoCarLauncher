@@ -310,7 +310,8 @@ internal fun DashboardScaffold(
         dockWidth = settings.dockWidth,
         hazeState = hazeState,
         glassConfig = settings.glass,
-        dockConfig = settings.dock,
+        // AVIN Avant 4 fork: the playing source's button in the accent.
+        dockConfig = settings.dock.copy(activeNav = activeDockNav(uiState.musicState)),
         updateBadge = uiState.updateBadge,
         modifier =
             when (settings.dockPosition) {

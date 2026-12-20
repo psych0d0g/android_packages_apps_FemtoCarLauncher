@@ -1,6 +1,7 @@
 package io.github.seijikohara.femto.testfixtures
 
 import io.github.seijikohara.femto.data.system.SystemStatus
+import io.github.seijikohara.femto.data.vehicle.VehicleState
 
 internal fun fakeSystemStatus(
     cellularConnected: Boolean? = null,
@@ -13,6 +14,7 @@ internal fun fakeSystemStatus(
     charging: Boolean = false,
     gpsFixed: Boolean = false,
     gpsSatelliteCount: Int = 0,
+    vehicle: VehicleState? = null,
 ): SystemStatus =
     SystemStatus(
         cellularConnected = cellularConnected,
@@ -25,4 +27,5 @@ internal fun fakeSystemStatus(
         charging = charging,
         gpsFixed = gpsFixed,
         gpsSatelliteCount = gpsSatelliteCount,
+        vehicle = vehicle,
     )

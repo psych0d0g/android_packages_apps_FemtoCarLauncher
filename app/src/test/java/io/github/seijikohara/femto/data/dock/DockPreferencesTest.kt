@@ -267,9 +267,11 @@ class ResolveDockOrderTest {
                 DockNavId.PHONE,
                 DockNavId.APPS,
                 DockNavId.MUSIC,
+                DockNavId.CD,
                 DockNavId.NAVIGATION,
                 DockNavId.BROWSER,
                 DockNavId.ASSISTANT,
+                DockNavId.POWER,
             ),
             resolveDockOrder<DockNavId>("SETTINGS\nPHONE"),
         )

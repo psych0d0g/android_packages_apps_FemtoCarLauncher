@@ -159,6 +159,7 @@
     <string name="nav_browser">ブラウザ</string>
     <string name="nav_assistant">アシスタント</string>
     <string name="nav_settings">設定</string>
+    <string name="nav_power">再起動</string>
     <string name="destination_title">目的地</string>
     <string name="destination_open_maps">地図アプリを開く</string>
     <string name="destination_query_hint">場所や住所を検索</string>
@@ -234,6 +235,9 @@
     <string name="status_battery_charging">バッテリー充電中</string>
     <string name="status_battery_level">バッテリー %1$d%%</string>
     <string name="status_battery_level_charging">バッテリー %1$d%%、充電中</string>
+    <string name="status_supply">電源電圧</string>
+    <string name="status_supply_level">電源電圧 %1$.1f V</string>
+    <string name="status_supply_low">電源電圧低下 %1$.1f V</string>
     <string name="battery_percent">%1$d%%</string>
     <string name="drawer_no_apps">インストールされているアプリはありません</string>
     <string name="drawer_load_error">アプリを読み込めませんでした</string>

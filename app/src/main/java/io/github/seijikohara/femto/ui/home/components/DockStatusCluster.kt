@@ -44,12 +44,16 @@ import com.composables.icons.lucide.Wifi
 import com.composables.icons.lucide.WifiHigh
 import com.composables.icons.lucide.WifiLow
 import com.composables.icons.lucide.WifiZero
+import com.composables.icons.lucide.Zap
 import io.github.seijikohara.femto.R
 import io.github.seijikohara.femto.data.dock.DockStatusId
 import io.github.seijikohara.femto.data.system.SystemStatus
 import io.github.seijikohara.femto.data.system.SystemStatusRepository
+import io.github.seijikohara.femto.data.vehicle.MODEM_MAX_LEVEL
+import io.github.seijikohara.femto.data.vehicle.ModemState
 import io.github.seijikohara.femto.ui.home.HomeAction
 import io.github.seijikohara.femto.ui.locale.asciiStringResource
+import io.github.seijikohara.femto.ui.locale.contentDirection
 import io.github.seijikohara.femto.ui.theme.FemtoIcon
 import io.github.seijikohara.femto.ui.theme.Motion
 import io.github.seijikohara.femto.ui.theme.glanceCaption
@@ -178,22 +182,12 @@ private fun StatusIndicator(
 ) {
     when (id) {
         DockStatusId.CELLULAR -> {
-            status.cellularConnected?.let { connected ->
-                val level = status.cellularSignalLevel
-                // Drive the lit state off signal presence when the level is known: on a
-                // Wi-Fi-primary head unit the cellular network repeatedly drops in and out
-                // of NET_CAPABILITY_VALIDATED (Wi-Fi owns the default route), which flickered
-                // the icon. A known SignalStrength.level tracks the radio directly and is
-                // stable; fall back to the validated-connectivity flag only when the level is
-                // unknown (READ_PHONE_STATE withheld).
-                val active = level?.let { it > 0 } ?: connected
-                StatusIcon(
-                    // A known level picks the graduated bars; a null level (READ_PHONE_STATE
-                    // withheld / no reading yet) degrades to the binary connected icon.
-                    icon = level?.let { cellularIconForLevel(it) } ?: Lucide.Signal,
-                    active = active,
-                    description = cellularDescription(active = active, connected = connected, level = level),
-                )
+            // AVIN Avant 4 fork: no telephony; the HiLink stick's signal comes from the vehicle app.
+            val modem = status.vehicle?.modem
+            if (modem != null) {
+                ModemIndicator(modem = modem)
+            } else {
+                CellularIndicator(status = status)
             }
         }
 
@@ -233,7 +227,13 @@ private fun StatusIndicator(
         }
 
         DockStatusId.BATTERY -> {
-            BatteryIndicator(percent = status.batteryPercent, charging = status.charging)
+            // AVIN Avant 4 fork: the head unit has no battery; show the vehicle supply voltage.
+            val vehicle = status.vehicle
+            if (vehicle != null) {
+                SupplyIndicator(supplyMv = vehicle.supplyMv, low = vehicle.supplyLow)
+            } else {
+                BatteryIndicator(percent = status.batteryPercent, charging = status.charging)
+            }
         }
     }
 }
@@ -309,7 +309,9 @@ private fun StatusIcon(
     FemtoIcon(
         imageVector = glyph,
         contentDescription = description,
-        tint = if (lit) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+        // AVIN Avant 4 fork: a live link (Bluetooth / Wi-Fi connected) lights in the
+        // accent, as the head unit's status bar draws it.
+        tint = if (lit) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
         modifier = Modifier.size(StatusIconSize),
     )
 }
@@ -389,6 +391,119 @@ private fun BatteryIndicator(
         )
     }
 }
+
+// The telephony cellular indicator, as upstream draws it; split out so the fork
+// can draw the HiLink stick in its place.
+@Composable
+private fun CellularIndicator(
+    status: SystemStatus,
+    modifier: Modifier = Modifier,
+) {
+    status.cellularConnected?.let { connected ->
+        val level = status.cellularSignalLevel
+        // Drive the lit state off signal presence when the level is known: on a
+        // Wi-Fi-primary head unit the cellular network repeatedly drops in and out
+        // of NET_CAPABILITY_VALIDATED (Wi-Fi owns the default route), which flickered
+        // the icon. A known SignalStrength.level tracks the radio directly and is
+        // stable; fall back to the validated-connectivity flag only when the level is
+        // unknown (READ_PHONE_STATE withheld).
+        val active = level?.let { it > 0 } ?: connected
+        StatusIcon(
+            // A known level picks the graduated bars; a null level (READ_PHONE_STATE
+            // withheld / no reading yet) degrades to the binary connected icon.
+            icon = level?.let { cellularIconForLevel(it) } ?: Lucide.Signal,
+            active = active,
+            description = cellularDescription(active = active, connected = connected, level = level),
+            modifier = modifier,
+        )
+    }
+}
+
+// AVIN Avant 4 fork: the HiLink stick's bars over its network type (LTE, 3G, ...),
+// as the GPS indicator stacks its count. The vehicle app's 0..5 level maps onto
+// the 0..4 bars.
+@Composable
+private fun ModemIndicator(
+    modem: ModemState,
+    modifier: Modifier = Modifier,
+) = Motion.ContentCrossfade(
+    targetState = Pair(modemBars(modem.level), modem.type),
+    label = "modem",
+    modifier = modifier,
+) { (bars, type) ->
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(1.dp),
+    ) {
+        val active = bars > 0
+        val tint = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
+        FemtoIcon(
+            imageVector = cellularIconForLevel(bars),
+            contentDescription =
+                if (active) {
+                    asciiStringResource(R.string.status_cellular_signal, bars, SystemStatusRepository.MAX_SIGNAL_LEVEL)
+                } else {
+                    stringResource(R.string.status_cellular_disconnected)
+                },
+            tint = tint,
+            modifier = Modifier.size(StatusIconSize),
+        )
+        Text(
+            text = type.ifEmpty { MISSING_VALUE },
+            style = MaterialTheme.typography.glanceCaption().contentDirection(),
+            color = tint,
+            maxLines = 1,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
+}
+
+// AVIN Avant 4 fork: the vehicle app's 0..[MODEM_MAX_LEVEL] level on the dock's
+// 0..4 bars, rounded so a full stick reads full and a dead one empty.
+internal fun modemBars(level: Int): Int =
+    (level * SystemStatusRepository.MAX_SIGNAL_LEVEL + MODEM_MAX_LEVEL / 2) / MODEM_MAX_LEVEL
+
+// AVIN Avant 4 fork: the supply voltage in place of the battery level, in the
+// error colour below the vehicle app's warning threshold.
+@Composable
+private fun SupplyIndicator(
+    supplyMv: Int?,
+    low: Boolean,
+    modifier: Modifier = Modifier,
+) = Motion.ContentCrossfade(
+    targetState = Pair(supplyMv?.let { it / MILLIVOLTS_PER_DECIVOLT }, low),
+    label = "supply",
+    modifier = modifier,
+) { (decivolts, isLow) ->
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(1.dp),
+    ) {
+        val volts = decivolts?.let { it / DECIVOLTS_PER_VOLT }
+        FemtoIcon(
+            imageVector = Lucide.Zap,
+            contentDescription =
+                when {
+                    volts == null -> stringResource(R.string.status_supply)
+                    isLow -> asciiStringResource(R.string.status_supply_low, volts)
+                    else -> asciiStringResource(R.string.status_supply_level, volts)
+                },
+            tint = if (isLow) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(StatusIconSize),
+        )
+        Text(
+            text = volts?.let { asciiStringResource(R.string.status_supply_volts, it) } ?: MISSING_VALUE,
+            style = MaterialTheme.typography.glanceCaption(),
+            color = if (isLow) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            // The icon's description already says the voltage.
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
+}
+
+private const val MILLIVOLTS_PER_DECIVOLT = 100
+private const val DECIVOLTS_PER_VOLT = 10f
 
 // The cellular indicator's spoken label. The icon lights on signal alone, but
 // "connected" also needs a validated cellular data network: with mobile data off

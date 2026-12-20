@@ -20,15 +20,7 @@ class ToggledKeepingOneVisibleTest {
 
     @Test
     fun `refuses to hide the last visible id and returns the set unchanged`() {
-        val allButSettings =
-            setOf(
-                DockNavId.PHONE,
-                DockNavId.APPS,
-                DockNavId.MUSIC,
-                DockNavId.NAVIGATION,
-                DockNavId.BROWSER,
-                DockNavId.ASSISTANT,
-            )
+        val allButSettings = DockNavId.entries.toSet() - DockNavId.SETTINGS
 
         assertEquals(allButSettings, allButSettings.toggledKeepingOneVisible(DockNavId.SETTINGS))
     }

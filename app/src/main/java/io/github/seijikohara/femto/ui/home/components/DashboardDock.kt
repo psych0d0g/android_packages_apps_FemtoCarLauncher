@@ -1,6 +1,8 @@
 package io.github.seijikohara.femto.ui.home.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.composables.icons.lucide.Bluetooth
+import com.composables.icons.lucide.Disc3
 import com.composables.icons.lucide.Globe
 import com.composables.icons.lucide.LayoutGrid
 import com.composables.icons.lucide.Lucide
@@ -54,6 +57,7 @@ import com.composables.icons.lucide.Mic
 import com.composables.icons.lucide.Music
 import com.composables.icons.lucide.Navigation
 import com.composables.icons.lucide.Phone
+import com.composables.icons.lucide.Power
 import com.composables.icons.lucide.RotateCcw
 import com.composables.icons.lucide.Settings
 import dev.chrisbanes.haze.HazeState
@@ -64,6 +68,7 @@ import io.github.seijikohara.femto.data.display.DockWidth
 import io.github.seijikohara.femto.data.dock.DockNavId
 import io.github.seijikohara.femto.data.dock.DockStatusId
 import io.github.seijikohara.femto.data.dock.mergeVisibleOrder
+import io.github.seijikohara.femto.data.music.MusicCardState
 import io.github.seijikohara.femto.data.system.SystemStatus
 import io.github.seijikohara.femto.ui.common.EditChip
 import io.github.seijikohara.femto.ui.common.EditDoneButton
@@ -103,6 +108,10 @@ internal data class DockConfig(
     val navHidden: Set<DockNavId> = emptySet(),
     val statusOrder: List<DockStatusId> = DockStatusId.entries,
     val statusHidden: Set<DockStatusId> = emptySet(),
+    // AVIN Avant 4 fork: the nav button of the app whose media session is playing
+    // (CD changer -> CD, any other player -> MUSIC; activeDockNav), drawn in the
+    // accent like an active quick-settings tile. Null: no button highlighted.
+    val activeNav: DockNavId? = null,
 ) {
     /** [navOrder] with [navHidden] filtered out — the buttons the dock actually renders. */
     val visibleNav: List<DockNavId> get() = navOrder.filterNot { it in navHidden }
@@ -212,6 +221,29 @@ internal fun horizontalDockUsesPill(
 // exhaustive DockNavId -> NavSpec mapping (a `when` so the compiler catches a
 // destination the mapping forgets). Internal (not private) so NavSpecForTest
 // can assert the mapping directly.
+
+/** AVIN Avant 4 fork: package of the CD changer app behind the dock's CD button. */
+internal const val CD_CHANGER_PACKAGE = "io.github.psych0d0g.cdchanger"
+
+/**
+ * AVIN Avant 4 fork: the persisted hidden set, plus CD while the CD changer app
+ * is not installed, so a dock without that app never shows a dead button.
+ */
+internal fun withCdChanger(
+    persistedHidden: Set<DockNavId>,
+    installed: Boolean,
+): Set<DockNavId> = if (installed) persistedHidden else persistedHidden + DockNavId.CD
+
+/**
+ * AVIN Avant 4 fork: the dock button of the playing source: CD for the CD
+ * changer app, MUSIC for any other player; null while nothing plays.
+ */
+internal fun activeDockNav(musicState: MusicCardState): DockNavId? =
+    (musicState as? MusicCardState.Playing)
+        ?.nowPlaying
+        ?.takeIf { it.isPlaying }
+        ?.let { if (it.packageName == CD_CHANGER_PACKAGE) DockNavId.CD else DockNavId.MUSIC }
+
 internal data class NavSpec(
     val icon: ImageVector,
     val labelRes: Int,
@@ -221,12 +253,24 @@ internal data class NavSpec(
 internal fun navSpecFor(id: DockNavId): NavSpec =
     when (id) {
         DockNavId.PHONE -> NavSpec(Lucide.Phone, R.string.nav_phone, HomeAction.Shortcut(AppsBarShortcut.Phone))
+
         DockNavId.APPS -> NavSpec(Lucide.LayoutGrid, R.string.nav_apps, HomeAction.OpenAppDrawer)
+
         DockNavId.MUSIC -> NavSpec(Lucide.Music, R.string.nav_music, HomeAction.Shortcut(AppsBarShortcut.Music))
+
+        // AVIN Avant 4 fork: launches the CD changer app, as the music card's source icon launches its app.
+        DockNavId.CD -> NavSpec(Lucide.Disc3, R.string.nav_cd, HomeAction.LaunchMusicSource(CD_CHANGER_PACKAGE))
+
         DockNavId.NAVIGATION -> NavSpec(Lucide.Navigation, R.string.nav_navigation, HomeAction.OpenDestinations)
+
         DockNavId.BROWSER -> NavSpec(Lucide.Globe, R.string.nav_browser, HomeAction.OpenBrowser)
+
         DockNavId.ASSISTANT -> NavSpec(Lucide.Mic, R.string.nav_assistant, HomeAction.OpenAssistant)
+
         DockNavId.SETTINGS -> NavSpec(Lucide.Settings, R.string.nav_settings, HomeAction.OpenSettings)
+
+        // AVIN Avant 4 fork: the head unit's restart dialog.
+        DockNavId.POWER -> NavSpec(Lucide.Power, R.string.nav_power, HomeAction.OpenPowerMenu)
     }
 
 /**
@@ -390,6 +434,7 @@ private fun HorizontalDock(
                             key(id) {
                                 EditableNavButton(
                                     id = id,
+                                    active = id == dockConfig.activeNav,
                                     onAction = onAction,
                                     onEnterEdit = { editing = true },
                                     modifier = Modifier.padding(horizontal = FemtoDimens.DockButtonMargin),
@@ -447,6 +492,7 @@ private fun HorizontalDock(
                                     key(id) {
                                         EditableNavButton(
                                             id = id,
+                                            active = id == dockConfig.activeNav,
                                             onAction = onAction,
                                             onEnterEdit = { editing = true },
                                             modifier = Modifier.weight(1f),
@@ -558,6 +604,7 @@ private fun VerticalDock(
                                     key(id) {
                                         EditableNavButton(
                                             id = id,
+                                            active = id == dockConfig.activeNav,
                                             onAction = onAction,
                                             onEnterEdit = { editing = true },
                                             modifier = Modifier.weight(1f),
@@ -607,6 +654,11 @@ private fun VerticalDockDivider(modifier: Modifier = Modifier) =
                 .width(FemtoDividerLength),
     )
 
+// AVIN Avant 4 fork: the active source's tint, primary at 14 % as the system
+// quick-settings tiles draw an active tile.
+private const val ACTIVE_NAV_TINT_ALPHA = 0.14f
+private val ActiveNavOutlineWidth = 1.dp
+
 // The nav glyph's size, shared by NavButton and the edit mode's DockNavEditTile so
 // entering edit mode does not resize the icons.
 private val DockGlyphSize: Dp = 26.dp
@@ -627,6 +679,8 @@ private fun NavButton(
     updateBadge: Boolean? = null,
     // A long-press-triggered popup (the dock's edit menu) anchored to this same Box.
     menu: @Composable () -> Unit = {},
+    // AVIN Avant 4 fork: the accent tint, outline and glyph of the playing source.
+    active: Boolean = false,
 ) = Box(
     // The minimum floor keeps every tap target legal in both orientations; the
     // hosting bar / rail stretches the free axis through the weight.
@@ -634,7 +688,17 @@ private fun NavButton(
         modifier
             .defaultMinSize(minWidth = FemtoDimens.MinTouchTarget, minHeight = FemtoDimens.MinTouchTarget)
             .clip(PanelIconButtonShape)
-            .combinedClickable(onLongClick = onLongClick, onLongClickLabel = onLongClickLabel, onClick = onClick)
+            .then(
+                if (active) {
+                    Modifier
+                        .background(
+                            MaterialTheme.colorScheme.primary.copy(alpha = ACTIVE_NAV_TINT_ALPHA),
+                            PanelIconButtonShape,
+                        ).border(ActiveNavOutlineWidth, MaterialTheme.colorScheme.primary, PanelIconButtonShape)
+                } else {
+                    Modifier
+                },
+            ).combinedClickable(onLongClick = onLongClick, onLongClickLabel = onLongClickLabel, onClick = onClick)
             .semantics { contentDescription = description },
     contentAlignment = Alignment.Center,
 ) {
@@ -642,7 +706,7 @@ private fun NavButton(
         FemtoIcon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(DockGlyphSize),
         )
     }
@@ -675,6 +739,7 @@ private fun EditableNavButton(
     onAction: (HomeAction) -> Unit,
     onEnterEdit: () -> Unit,
     modifier: Modifier = Modifier,
+    active: Boolean = false,
     updateBadge: Boolean = false,
 ) {
     val spec = navSpecFor(id)
@@ -688,6 +753,7 @@ private fun EditableNavButton(
         // The update is offered in Settings (its Updates section), so the dot
         // marks the button that leads there.
         updateBadge = updateBadge.takeIf { id == DockNavId.SETTINGS },
+        active = active,
     )
 }
 
@@ -1057,6 +1123,7 @@ private fun DashboardDockPreview() {
                     charging = true,
                     gpsFixed = true,
                     gpsSatelliteCount = 9,
+                    vehicle = null,
                 ),
             onAction = {},
         )
@@ -1085,6 +1152,7 @@ private fun DashboardDockHeadUnitPreview() {
                     charging = true,
                     gpsFixed = true,
                     gpsSatelliteCount = 9,
+                    vehicle = null,
                 ),
             onAction = {},
         )
@@ -1113,6 +1181,7 @@ private fun DashboardDockNarrowPreview() {
                     charging = false,
                     gpsFixed = false,
                     gpsSatelliteCount = 0,
+                    vehicle = null,
                 ),
             onAction = {},
         )
@@ -1141,6 +1210,7 @@ private fun DashboardDockCompactPreview() {
                     charging = false,
                     gpsFixed = true,
                     gpsSatelliteCount = 7,
+                    vehicle = null,
                 ),
             onAction = {},
         )
@@ -1167,6 +1237,7 @@ private fun DashboardDockUpdateBadgePreview() {
                     charging = true,
                     gpsFixed = true,
                     gpsSatelliteCount = 9,
+                    vehicle = null,
                 ),
             onAction = {},
             updateBadge = true,
@@ -1194,6 +1265,7 @@ private fun DashboardDockRailPreview() {
                     charging = true,
                     gpsFixed = true,
                     gpsSatelliteCount = 9,
+                    vehicle = null,
                 ),
             onAction = {},
             position = DockPosition.LEFT,

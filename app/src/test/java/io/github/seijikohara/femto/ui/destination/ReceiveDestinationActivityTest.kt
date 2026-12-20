@@ -65,11 +65,13 @@ class ReceiveDestinationActivityTest {
         assertEquals(listOf(entrance), resolvers(link))
     }
 
+    // AVIN Avant 4 fork: no launcher icon at all (MainActivity drops LAUNCHER, so the launcher stays out of its own
+    // app drawer); the destination entrance must not add one either.
     @Test
-    fun `the app keeps exactly one launcher icon`() {
+    fun `the app keeps no launcher icon`() {
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(context.packageName)
 
-        assertEquals(listOf(ComponentName(context, MainActivity::class.java)), resolvers(launcher, flags = 0))
+        assertEquals(emptyList(), resolvers(launcher, flags = 0))
     }
 
     // Started with FLAG_ACTIVITY_NEW_TASK while the launcher is not running, an entrance with the app's own affinity

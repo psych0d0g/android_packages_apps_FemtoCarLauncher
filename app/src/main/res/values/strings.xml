@@ -270,6 +270,10 @@
     <string name="nav_browser">Browser</string>
     <string name="nav_assistant">Assistant</string>
     <string name="nav_settings">Settings</string>
+    <!-- AVIN Avant 4 fork: the dock button that opens the head unit's restart dialog. -->
+    <string name="nav_power">Restart</string>
+    <!-- AVIN Avant 4 fork: the dock button of the CD changer app. Not translated: the medium's name. -->
+    <string name="nav_cd" translatable="false">CD</string>
 
     <!-- Destination panel (the dock's Navigation button) -->
     <string name="destination_title">Destination</string>
@@ -388,6 +392,12 @@
     <string name="status_battery_level">Battery %1$d%%</string>
     <!-- Battery indicator's spoken label while charging; %1$d = the battery percent. -->
     <string name="status_battery_level_charging">Battery %1$d%%, charging</string>
+    <!-- AVIN Avant 4 fork: the supply voltage indicator's spoken labels; %1$.1f = the voltage. -->
+    <string name="status_supply">Supply voltage</string>
+    <string name="status_supply_level">Supply voltage %1$.1f V</string>
+    <string name="status_supply_low">Supply voltage low, %1$.1f V</string>
+    <!-- AVIN Avant 4 fork: the supply voltage in place of the battery; not translated: a value with a unit symbol. -->
+    <string name="status_supply_volts" translatable="false">%1$.1f V</string>
     <string name="battery_percent">%1$d%%</string>
 
     <!-- App drawer -->

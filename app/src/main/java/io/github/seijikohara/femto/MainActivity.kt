@@ -1,5 +1,6 @@
 package io.github.seijikohara.femto
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateFormat
 import androidx.activity.compose.setContent
@@ -30,10 +31,13 @@ import io.github.seijikohara.femto.ui.common.FullscreenHost
 import io.github.seijikohara.femto.ui.home.DashboardSettings
 import io.github.seijikohara.femto.ui.home.HomeEvent
 import io.github.seijikohara.femto.ui.home.HomeRoute
+import io.github.seijikohara.femto.ui.home.POWER_MENU_ACTION
+import io.github.seijikohara.femto.ui.home.components.CD_CHANGER_PACKAGE
 import io.github.seijikohara.femto.ui.home.components.DockConfig
 import io.github.seijikohara.femto.ui.home.components.toGlassConfig
 import io.github.seijikohara.femto.ui.home.components.toMapConfig
 import io.github.seijikohara.femto.ui.home.components.toPanelVisibility
+import io.github.seijikohara.femto.ui.home.components.withCdChanger
 import io.github.seijikohara.femto.ui.host.LauncherSheetHost
 import io.github.seijikohara.femto.ui.host.LauncherSheetsState
 import io.github.seijikohara.femto.ui.host.StayHomeOnBack
@@ -44,10 +48,14 @@ import io.github.seijikohara.femto.ui.locale.resolved
 import io.github.seijikohara.femto.ui.settings.SettingsDestinations
 import io.github.seijikohara.femto.ui.theme.FemtoTheme
 import io.github.seijikohara.femto.ui.theme.buildFontFamily
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -61,6 +69,15 @@ class MainActivity :
     private val appsRepository by lazy { AppsRepository(this) }
     private val displayPreferences by lazy { DisplayPreferences(this) }
     private val dockPreferences by lazy { DockPreferences(this) }
+
+    // AVIN Avant 4 fork: whether the CD changer app is installed, read again on every package change.
+    private fun cdChangerInstalled(): Flow<Boolean> =
+        appsRepository.packageChanges
+            .onStart { emit(Unit) }
+            .map { appsRepository.launcherComponentFor(CD_CHANGER_PACKAGE) != null }
+            .distinctUntilChanged()
+            .flowOn(Dispatchers.IO)
+
     private val fontRepository by lazy { FontRepository.get(this) }
     private val intents by lazy { ExternalIntents(this) }
 
@@ -156,8 +173,9 @@ class MainActivity :
                     dockPreferences.navHidden,
                     dockPreferences.statusOrder,
                     dockPreferences.statusHidden,
-                ) { navOrder, navHidden, statusOrder, statusHidden ->
-                    DockConfig(navOrder, navHidden, statusOrder, statusHidden)
+                    cdChangerInstalled(),
+                ) { navOrder, navHidden, statusOrder, statusHidden, cdInstalled ->
+                    DockConfig(navOrder, withCdChanger(navHidden, cdInstalled), statusOrder, statusHidden)
                 }
             }.collectAsStateWithLifecycle(initialValue = null)
             // Gate the whole dashboard on the first persisted DisplaySettings and
@@ -316,6 +334,10 @@ class MainActivity :
 
             HomeEvent.OpenLicenses -> {
                 setShowLicenses(true)
+            }
+
+            HomeEvent.OpenPowerMenu -> {
+                intents.tryStart(Intent(POWER_MENU_ACTION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
 
             HomeEvent.OpenAssistant -> {

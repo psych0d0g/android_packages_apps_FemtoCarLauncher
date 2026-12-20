@@ -58,6 +58,7 @@ import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.data.update.UpdateManifest
 import io.github.seijikohara.femto.data.update.UpdatePreferences
 import io.github.seijikohara.femto.data.update.UpdateRepository
+import io.github.seijikohara.femto.data.vehicle.vehicleStateFlow
 import io.github.seijikohara.femto.data.voice.TurnSpeaker
 import io.github.seijikohara.femto.data.weather.MetNorwayApi
 import io.github.seijikohara.femto.data.weather.WeatherRepository
@@ -427,6 +428,10 @@ internal class HomeViewModel(
                 mutableEvents.tryEmit(HomeEvent.OpenLicenses)
             }
 
+            HomeAction.OpenPowerMenu -> {
+                mutableEvents.tryEmit(HomeEvent.OpenPowerMenu)
+            }
+
             HomeAction.OpenAssistant -> {
                 mutableEvents.tryEmit(HomeEvent.OpenAssistant)
             }
@@ -548,7 +553,13 @@ internal val HomeViewModelFactory: ViewModelProvider.Factory =
             val audioSpectrum = AudioSpectrumRepository(application)
             val calendarPreferences = CalendarPreferences(application)
             val calendar = CalendarRepository(application, clockFlow, calendarPreferences.hiddenCalendarIds)
-            val systemStatus = SystemStatusRepository(application, locationFlow)
+            // AVIN Avant 4 fork: the vehicle app's values for the dock (data/vehicle).
+            val systemStatus =
+                SystemStatusRepository(
+                    application,
+                    locationFlow,
+                    vehicleFlow = vehicleStateFlow(application.contentResolver),
+                )
             val apps = AppsRepository(application)
             val displayPreferences = DisplayPreferences(application)
             val updatePreferences = UpdatePreferences(application)

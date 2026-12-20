@@ -54,8 +54,10 @@ class LauncherActivityManifestTest {
         assertEquals(ActivityInfo.LAUNCH_SINGLE_TASK, activityInfo.launchMode)
     }
 
+    // AVIN Avant 4 fork: HOME only. Without LAUNCHER the launcher stays out of its own app drawer; the update
+    // notification opens MainActivity explicitly (PackageReplacedReceiver).
     @Test
-    fun `the launcher answers both the HOME and the LAUNCHER category`() {
+    fun `the launcher answers the HOME and not the LAUNCHER category`() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val resolving =
             listOf(Intent.CATEGORY_HOME, Intent.CATEGORY_LAUNCHER).associateWith { category ->
@@ -63,7 +65,7 @@ class LauncherActivityManifestTest {
                     .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(category), 0)
                     .any { it.activityInfo.name == MainActivity::class.java.name }
             }
-        assertEquals(mapOf(Intent.CATEGORY_HOME to true, Intent.CATEGORY_LAUNCHER to true), resolving)
+        assertEquals(mapOf(Intent.CATEGORY_HOME to true, Intent.CATEGORY_LAUNCHER to false), resolving)
     }
 
     @Test

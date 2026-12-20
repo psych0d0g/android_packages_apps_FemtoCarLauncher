@@ -164,6 +164,7 @@
     <string name="nav_browser">المتصفح</string>
     <string name="nav_assistant">المساعد</string>
     <string name="nav_settings">الإعدادات</string>
+    <string name="nav_power">إعادة التشغيل</string>
     <string name="destination_title">الوجهة</string>
     <string name="destination_open_maps">فتح تطبيق الخرائط</string>
     <string name="destination_query_hint">ابحث عن مكان أو عنوان</string>
@@ -239,6 +240,9 @@
     <string name="status_battery_charging">البطارية قيد الشحن</string>
     <string name="status_battery_level">البطارية %1$d٪</string>
     <string name="status_battery_level_charging">البطارية %1$d٪، قيد الشحن</string>
+    <string name="status_supply">جهد التغذية</string>
+    <string name="status_supply_level">جهد التغذية %1$.1f V</string>
+    <string name="status_supply_low">جهد التغذية منخفض، %1$.1f V</string>
     <string name="battery_percent">%1$d٪</string>
     <string name="drawer_no_apps">لا توجد تطبيقات مثبّتة</string>
     <string name="drawer_load_error">تعذّر تحميل التطبيقات</string>

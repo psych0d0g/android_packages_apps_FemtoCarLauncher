@@ -159,6 +159,7 @@
     <string name="nav_browser">Browser</string>
     <string name="nav_assistant">Asisten</string>
     <string name="nav_settings">Setelan</string>
+    <string name="nav_power">Mulai ulang</string>
     <string name="destination_title">Tujuan</string>
     <string name="destination_open_maps">Buka aplikasi peta</string>
     <string name="destination_query_hint">Cari tempat atau alamat</string>
@@ -234,6 +235,9 @@
     <string name="status_battery_charging">Baterai sedang diisi</string>
     <string name="status_battery_level">Baterai %1$d%%</string>
     <string name="status_battery_level_charging">Baterai %1$d%%, sedang diisi</string>
+    <string name="status_supply">Tegangan suplai</string>
+    <string name="status_supply_level">Tegangan suplai %1$.1f V</string>
+    <string name="status_supply_low">Tegangan suplai rendah, %1$.1f V</string>
     <string name="battery_percent">%1$d%%</string>
     <string name="drawer_no_apps">Tidak ada aplikasi terinstal</string>
     <string name="drawer_load_error">Tidak dapat memuat aplikasi</string>

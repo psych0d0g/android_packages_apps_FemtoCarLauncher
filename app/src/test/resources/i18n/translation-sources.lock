@@ -221,6 +221,7 @@ string/nav_browser d31de1a5
 string/nav_music 6eb00b4b
 string/nav_navigation 3db65f8c
 string/nav_phone 63dceb88
+string/nav_power 6b983a81
 string/nav_settings 74a883a0
 string/notification_trip_channel_desc 992d74dc
 string/notification_trip_channel_name 8bc9b0fb
@@ -605,6 +606,9 @@ string/status_cellular_disconnected 4815994b
 string/status_cellular_signal 88fa54d6
 string/status_gps_fixed 46a477a0
 string/status_gps_searching 5f0e4a32
+string/status_supply 1f3ac4ce
+string/status_supply_level e62c56c5
+string/status_supply_low cf900d25
 string/status_wifi_connected 60554adc
 string/status_wifi_disconnected 85fb4079
 string/trip_viz_altitude c8b33fbc

@@ -120,7 +120,29 @@ class AppsRepositoryTest {
             assertEquals(listOf("Good"), labels)
         }
 
+    // AVIN Avant 4 fork: the launcher itself and the microG settings activity stay out of the drawer.
+    @Test
+    fun `queryApps hides the microG settings activity and the launcher itself`() =
+        runTest {
+            installApp("com.example.keep", label = "Keep")
+            installApp(application.packageName, label = "Femto")
+            shadowOf(application.packageManager).setUnbadgedApplicationIcon(MICROG, ColorDrawable(Color.RED))
+            listOf(MICROG_SETTINGS to "microG Settings", "$MICROG.Other" to "Other").forEach { (className, label) ->
+                shadowOf(application.getSystemService(LauncherApps::class.java)).addActivity(
+                    Process.myUserHandle(),
+                    fakeLauncherActivityInfo(application, MICROG, className = className, label = label),
+                )
+            }
+
+            val entries = repository().queryApps()
+
+            // Same package, other activity: only the listed component is hidden.
+            assertEquals(listOf("Keep", "Other"), entries.map { it.label })
+        }
+
     private companion object {
+        const val MICROG = "com.google.android.gms"
+        const val MICROG_SETTINGS = "org.microg.gms.ui.SettingsActivity"
         val STALE_COMPONENT = ComponentName("com.example", "X")
     }
 }

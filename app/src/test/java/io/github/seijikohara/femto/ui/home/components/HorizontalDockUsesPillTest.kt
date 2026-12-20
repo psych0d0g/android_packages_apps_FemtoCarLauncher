@@ -3,8 +3,8 @@ package io.github.seijikohara.femto.ui.home.components
 import androidx.compose.ui.unit.dp
 import io.github.seijikohara.femto.data.display.DockPosition
 import io.github.seijikohara.femto.data.display.DockWidth
-import io.github.seijikohara.femto.data.dock.DockNavId
 import io.github.seijikohara.femto.data.dock.DockStatusId
+import io.github.seijikohara.femto.testfixtures.UpstreamDockConfig
 import io.github.seijikohara.femto.ui.theme.FemtoDimens
 import org.junit.Test
 import kotlin.test.assertFalse
@@ -17,14 +17,15 @@ import kotlin.test.assertTrue
  *
  * Every width below is the BAR's own, the figure `HorizontalDock` measures — a
  * viewport is wider by the dock's float margins, which is what
- * [MapCreditClearsDockTest] converts. The counts come from the enums, so adding
- * a dock button or a status indicator re-derives them; the widths do NOT
+ * [MapCreditClearsDockTest] converts. The counts come from the upstream dock
+ * (AVIN Avant 4 fork: [UpstreamDockConfig], without the fork's CD and Restart
+ * buttons) and the status enum, so adding a status indicator re-derives them; the widths do NOT
  * follow, and are picked to straddle the two thresholds today's seven buttons
  * put at 672 dp and 912 dp. An eighth button moves both, and the 690 dp case
  * below would have to be re-picked with them.
  */
 class HorizontalDockUsesPillTest {
-    private val navCount = DockNavId.entries.size
+    private val navCount = UpstreamDockConfig.visibleNav.size
     private val statusCount = DockStatusId.entries.size
 
     @Test
@@ -68,7 +69,7 @@ class HorizontalDockUsesPillTest {
  * hidden under a full-width bar breaks it.
  */
 class MapCreditClearsDockTest {
-    private val navCount = DockNavId.entries.size
+    private val navCount = UpstreamDockConfig.visibleNav.size
     private val statusCount = DockStatusId.entries.size
 
     @Test

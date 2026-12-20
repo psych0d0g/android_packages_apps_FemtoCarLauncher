@@ -1,5 +1,7 @@
 package io.github.seijikohara.femto.data.system
 
+import io.github.seijikohara.femto.data.vehicle.VehicleState
+
 /**
  * Read-only system connectivity / power surface for the dock status cluster.
  *
@@ -40,6 +42,9 @@ internal data class SystemStatus(
     // Satellites currently used in the GPS fix (0 while searching / no GNSS read).
     // Shown under the dock's GPS icon as a coarse reception quality readout.
     val gpsSatelliteCount: Int,
+    // AVIN Avant 4 fork: the head unit's vehicle app values the dock shows in place of
+    // the battery and the cellular radio; null on any other device.
+    val vehicle: VehicleState?,
 ) {
     companion object {
         val Initial: SystemStatus =
@@ -54,6 +59,7 @@ internal data class SystemStatus(
                 charging = false,
                 gpsFixed = false,
                 gpsSatelliteCount = 0,
+                vehicle = null,
             )
     }
 }

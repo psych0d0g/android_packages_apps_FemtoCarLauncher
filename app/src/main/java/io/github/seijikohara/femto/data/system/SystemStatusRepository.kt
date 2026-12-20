@@ -28,6 +28,7 @@ import io.github.seijikohara.femto.data.common.broadcastFlow
 import io.github.seijikohara.femto.data.common.hasReadPhoneStatePermission
 import io.github.seijikohara.femto.data.location.LocationRepository
 import io.github.seijikohara.femto.data.location.TripRepository
+import io.github.seijikohara.femto.data.vehicle.VehicleState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -78,6 +79,8 @@ internal class SystemStatusRepository(
     // uses the default compute pool; tests inject a TestDispatcher so the GPS
     // freshness window is observable under runTest's virtual clock.
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    // AVIN Avant 4 fork: the head unit's vehicle values (data/vehicle); none by default.
+    private val vehicleFlow: Flow<VehicleState?> = flowOf(null),
 ) {
     private val connectivity: ConnectivityManager? = context.getSystemService()
     private val bluetoothManager: BluetoothManager? = context.getSystemService()
@@ -103,8 +106,11 @@ internal class SystemStatusRepository(
                 charging = battery.charging,
                 gpsFixed = gps.fixed,
                 gpsSatelliteCount = gps.satellites,
+                vehicle = null,
             )
-        }.distinctUntilChanged().flowOn(dispatcher)
+        }.combine(vehicleFlow) { status, vehicle -> status.copy(vehicle = vehicle) }
+            .distinctUntilChanged()
+            .flowOn(dispatcher)
 
     /**
      * Whether the default network (the one new connections use) has validated

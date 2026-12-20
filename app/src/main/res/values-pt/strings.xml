@@ -161,6 +161,7 @@
     <string name="nav_browser">Navegador</string>
     <string name="nav_assistant">Assistente</string>
     <string name="nav_settings">Configurações</string>
+    <string name="nav_power">Reiniciar</string>
     <string name="destination_title">Destino</string>
     <string name="destination_open_maps">Abrir app de mapas</string>
     <string name="destination_query_hint">Pesquise um local ou endereço</string>
@@ -236,6 +237,9 @@
     <string name="status_battery_charging">Bateria carregando</string>
     <string name="status_battery_level">Bateria: %1$d%%</string>
     <string name="status_battery_level_charging">Bateria: %1$d%%, carregando</string>
+    <string name="status_supply">Tensão de alimentação</string>
+    <string name="status_supply_level">Tensão de alimentação: %1$.1f V</string>
+    <string name="status_supply_low">Tensão de alimentação baixa: %1$.1f V</string>
     <string name="battery_percent">%1$d%%</string>
     <string name="drawer_no_apps">Nenhum app instalado</string>
     <string name="drawer_load_error">Não foi possível carregar os apps</string>

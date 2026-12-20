@@ -11,6 +11,7 @@ import io.github.seijikohara.femto.data.places.ReceivedPlace
 import io.github.seijikohara.femto.ui.home.HomeAction
 import io.github.seijikohara.femto.ui.home.HomeUiState
 import io.github.seijikohara.femto.ui.home.components.DashboardScaffold
+import io.github.seijikohara.femto.ui.home.components.DockConfig
 import io.github.seijikohara.femto.ui.home.components.MapConfig
 import io.github.seijikohara.femto.ui.home.components.PanelVisibility
 import io.github.seijikohara.femto.ui.home.components.PreviewDashboardSettings
@@ -51,6 +52,9 @@ internal fun TestDashboard(
     onVideoAction: (VideoAction) -> Unit = {},
     videoSurface: @Composable (Modifier) -> Unit = {},
     receivedPlace: ReceivedPlace? = null,
+    // AVIN Avant 4 fork: the upstream seven-button dock, which the layout tests' geometry is tuned to; a test of the
+    // fork's own dock passes DockConfig().
+    dock: DockConfig = UpstreamDockConfig,
 ) = DashboardScaffold(
     uiState = uiState,
     settings =
@@ -64,6 +68,7 @@ internal fun TestDashboard(
             calendarDateOnly = calendarDateOnly,
             musicShowAlbum = musicShowAlbum,
             musicShowArt = musicShowArt,
+            dock = dock,
         ),
     onAction = onAction,
     modifier = modifier,
@@ -91,6 +96,7 @@ internal fun DashboardForCapture(
     uiState: HomeUiState = DashboardFixtures.state,
     dockPosition: DockPosition = DockPosition.BOTTOM,
     is24Hour: Boolean = PreviewDashboardSettings.is24Hour,
+    dock: DockConfig = UpstreamDockConfig,
 ) = RobolectricHaze {
     FemtoTheme(uiScale = uiScale, darkTheme = darkTheme) {
         TestDashboard(
@@ -100,6 +106,7 @@ internal fun DashboardForCapture(
             driverSide = driverSide,
             clock = DashboardFixtures.fixedClock,
             mapSurface = { _, config -> MapBackdrop(darkTheme = darkTheme, mapConfig = config) },
+            dock = dock,
         )
     }
 }

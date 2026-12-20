@@ -160,6 +160,7 @@
     <string name="nav_browser">Tarayıcı</string>
     <string name="nav_assistant">Asistan</string>
     <string name="nav_settings">Ayarlar</string>
+    <string name="nav_power">Yeniden başlat</string>
     <string name="destination_title">Hedef</string>
     <string name="destination_open_maps">Harita uygulamasını aç</string>
     <string name="destination_query_hint">Yer veya adres arayın</string>
@@ -235,6 +236,9 @@
     <string name="status_battery_charging">Pil şarj oluyor</string>
     <string name="status_battery_level">Pil %%%1$d</string>
     <string name="status_battery_level_charging">Pil %%%1$d, şarj oluyor</string>
+    <string name="status_supply">Besleme gerilimi</string>
+    <string name="status_supply_level">Besleme gerilimi %1$.1f V</string>
+    <string name="status_supply_low">Besleme gerilimi düşük, %1$.1f V</string>
     <string name="battery_percent">%%%1$d</string>
     <string name="drawer_no_apps">Yüklü uygulama yok</string>
     <string name="drawer_load_error">Uygulamalar yüklenemedi</string>

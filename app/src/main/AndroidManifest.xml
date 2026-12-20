@@ -47,6 +47,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="com.avin.avant4.car.permission.VEHICLE_READ" />
 
     <!--
         media3-exoplayer's library manifest requests WAKE_LOCK: left to its
@@ -117,6 +118,11 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!--
+            AVIN Avant 4 fork: the head unit vehicle app's in-memory provider,
+            which the dock reads the supply voltage and the cellular stick from.
+        -->
+        <provider android:authorities="com.avin.avant4.car.vehicle" />
     </queries>
 
     <!--
@@ -158,7 +164,7 @@
 
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- AVIN Avant 4 fork: no LAUNCHER category, so Femto does not list itself in its own app drawer. -->
             </intent-filter>
         </activity>
 

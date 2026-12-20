@@ -159,6 +159,7 @@
     <string name="nav_browser">เบราว์เซอร์</string>
     <string name="nav_assistant">ผู้ช่วย</string>
     <string name="nav_settings">การตั้งค่า</string>
+    <string name="nav_power">รีสตาร์ต</string>
     <string name="destination_title">จุดหมาย</string>
     <string name="destination_open_maps">เปิดแอปแผนที่</string>
     <string name="destination_query_hint">ค้นหาสถานที่หรือที่อยู่</string>
@@ -234,6 +235,9 @@
     <string name="status_battery_charging">กำลังชาร์จแบตเตอรี่</string>
     <string name="status_battery_level">แบตเตอรี่ %1$d%%</string>
     <string name="status_battery_level_charging">แบตเตอรี่ %1$d%% กำลังชาร์จ</string>
+    <string name="status_supply">แรงดันไฟเลี้ยง</string>
+    <string name="status_supply_level">แรงดันไฟเลี้ยง %1$.1f V</string>
+    <string name="status_supply_low">แรงดันไฟเลี้ยงต่ำ %1$.1f V</string>
     <string name="battery_percent">%1$d%%</string>
     <string name="drawer_no_apps">ไม่มีแอปที่ติดตั้ง</string>
     <string name="drawer_load_error">โหลดแอปไม่ได้</string>

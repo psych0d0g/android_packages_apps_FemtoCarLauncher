@@ -159,6 +159,7 @@
     <string name="nav_browser">瀏覽器</string>
     <string name="nav_assistant">助理</string>
     <string name="nav_settings">設定</string>
+    <string name="nav_power">重新啟動</string>
     <string name="destination_title">目的地</string>
     <string name="destination_open_maps">開啟地圖應用程式</string>
     <string name="destination_query_hint">搜尋地點或地址</string>
@@ -234,6 +235,9 @@
     <string name="status_battery_charging">電池充電中</string>
     <string name="status_battery_level">電池電量 %1$d%%</string>
     <string name="status_battery_level_charging">電池電量 %1$d%%，充電中</string>
+    <string name="status_supply">供電電壓</string>
+    <string name="status_supply_level">供電電壓 %1$.1f V</string>
+    <string name="status_supply_low">供電電壓過低，%1$.1f V</string>
     <string name="battery_percent">%1$d%%</string>
     <string name="drawer_no_apps">未安裝任何應用程式</string>
     <string name="drawer_load_error">無法載入應用程式</string>
