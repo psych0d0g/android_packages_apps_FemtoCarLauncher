@@ -53,10 +53,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 class MainActivity :
@@ -71,12 +71,13 @@ class MainActivity :
     private val dockPreferences by lazy { DockPreferences(this) }
 
     // AVIN Avant 4 fork: whether the CD changer app is installed, read again on every package change.
+    // Only the lookup moves to IO: packageChanges registers a LauncherApps callback, which needs a
+    // Looper thread, so it must be collected on the caller's (main) dispatcher, never under flowOn.
     private fun cdChangerInstalled(): Flow<Boolean> =
         appsRepository.packageChanges
             .onStart { emit(Unit) }
-            .map { appsRepository.launcherComponentFor(CD_CHANGER_PACKAGE) != null }
+            .map { withContext(Dispatchers.IO) { appsRepository.launcherComponentFor(CD_CHANGER_PACKAGE) != null } }
             .distinctUntilChanged()
-            .flowOn(Dispatchers.IO)
 
     private val fontRepository by lazy { FontRepository.get(this) }
     private val intents by lazy { ExternalIntents(this) }
