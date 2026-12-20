@@ -102,6 +102,13 @@ internal enum class DockWidth { COMPACT, EXTENDED }
 internal enum class DriverSide { RIGHT, LEFT }
 
 /**
+ * Which place of the calendar + weather pair the info card takes: [LEADING], the
+ * calendar's, or [TRAILING], the weather card's (the default). The card that has
+ * the place steps aside while the info card is on.
+ */
+internal enum class InfoCardSlot { LEADING, TRAILING }
+
+/**
  * Motion intensity for panel transitions, card content cross-fades, and the
  * Material components' motion scheme. STANDARD = fade + subtle scale; REDUCED =
  * fade, no scale; OFF = instant (for the weakest head-unit GPUs). Public (like
@@ -257,6 +264,10 @@ internal data class DisplaySettings(
     val showCalendar: Boolean,
     val showWeather: Boolean,
     val showMusic: Boolean,
+    // The info card, which other apps fill (data/infopanel), and the place of the
+    // calendar + weather pair it takes.
+    val showInfo: Boolean,
+    val infoSlot: InfoCardSlot,
     // Whether the calendar card shows only today's date head (day, weekday,
     // month) without the agenda. Defaults false (the full agenda card); turning
     // it on frees map area, most of all when the weather card is hidden too.
@@ -349,6 +360,8 @@ internal data class DisplaySettings(
                 showCalendar = true,
                 showWeather = true,
                 showMusic = true,
+                showInfo = true,
+                infoSlot = InfoCardSlot.TRAILING,
                 calendarDateOnly = false,
                 musicSpectrum = false,
                 musicShowAlbum = true,

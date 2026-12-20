@@ -16,7 +16,9 @@ import io.github.seijikohara.femto.testfixtures.fakeLastPlayedState
 import io.github.seijikohara.femto.testfixtures.fakeSystemStatus
 import io.github.seijikohara.femto.testfixtures.goldenPath
 import io.github.seijikohara.femto.ui.home.components.DockConfig
+import io.github.seijikohara.femto.ui.home.components.PanelVisibility
 import io.github.seijikohara.femto.ui.home.components.PreviewDashboardSettings
+import io.github.seijikohara.femto.ui.home.components.sampleInfoSnapshot
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -279,6 +281,42 @@ class DashboardScreenshotTest {
             dock = DockConfig(),
         )
 
+    // The info card in the weather card's place beside the calendar, its default: the pair keeps its height, the info
+    // card's warnings first.
+    @Test
+    @Config(qualifiers = DashboardGeometries.HEAD_UNIT_853X512)
+    fun dashboard_head_unit_info_beside_calendar() =
+        capture(
+            "head-unit-853x512-info",
+            uiState = DashboardFixtures.state.copy(info = sampleInfoSnapshot()),
+            panels = PanelVisibility(info = true),
+        )
+
+    // AVIN Avant 4 fork: the info card in the weather card's place on the Avant 4 at night, with the fork's dock.
+    @Test
+    @Config(qualifiers = DashboardGeometries.BUDGET_1024X600)
+    fun dashboard_avant4_1024x600_info_dark() =
+        capture(
+            "avant4-1024x600-info-dark",
+            darkTheme = true,
+            uiState = DashboardFixtures.state.copy(info = sampleInfoSnapshot()),
+            dock = DockConfig(),
+            panels = PanelVisibility(info = true),
+        )
+
+    // AVIN Avant 4 fork: the user's own setup, the info card alone in the pair (calendar and weather off) across the
+    // column's width, on the Avant 4 at night with the fork's dock.
+    @Test
+    @Config(qualifiers = DashboardGeometries.BUDGET_1024X600)
+    fun dashboard_avant4_1024x600_info_alone_dark() =
+        capture(
+            "avant4-1024x600-info-alone-dark",
+            darkTheme = true,
+            uiState = DashboardFixtures.state.copy(info = sampleInfoSnapshot()),
+            dock = DockConfig(),
+            panels = PanelVisibility(calendar = false, weather = false, info = true),
+        )
+
     private fun capture(
         name: String,
         uiScale: UiScale = UiScale.MEDIUM,
@@ -287,6 +325,7 @@ class DashboardScreenshotTest {
         uiState: HomeUiState = DashboardFixtures.state,
         is24Hour: Boolean = PreviewDashboardSettings.is24Hour,
         dock: DockConfig = UpstreamDockConfig,
+        panels: PanelVisibility = PreviewDashboardSettings.panels,
     ) {
         captureRoboImage(
             filePath = goldenPath("dashboard-$name"),
@@ -299,6 +338,7 @@ class DashboardScreenshotTest {
                 uiState = uiState,
                 is24Hour = is24Hour,
                 dock = dock,
+                panels = panels,
             )
         }
     }

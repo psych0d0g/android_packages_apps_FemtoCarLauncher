@@ -31,6 +31,8 @@ import io.github.seijikohara.femto.data.geocoding.PlatformReverseGeocoder
 import io.github.seijikohara.femto.data.geocoding.ReverseGeocoder
 import io.github.seijikohara.femto.data.geocoding.ReverseGeocoderRepository
 import io.github.seijikohara.femto.data.geocoding.ShortAddress
+import io.github.seijikohara.femto.data.infopanel.InfoPanelGraph
+import io.github.seijikohara.femto.data.infopanel.InfoPanelSnapshot
 import io.github.seijikohara.femto.data.location.LocationGraph
 import io.github.seijikohara.femto.data.location.TripState
 import io.github.seijikohara.femto.data.location.VehicleMotion
@@ -95,6 +97,8 @@ internal class HomeViewModel(
     private val weatherFlow: Flow<WeatherSnapshot?>,
     private val musicStateFlow: Flow<MusicCardState>,
     private val calendarFlow: Flow<CalendarSnapshot?>,
+    // The info card's sources (InfoPanelGraph.snapshotFlow), already paced for drawing.
+    private val infoPanelFlow: Flow<InfoPanelSnapshot>,
     private val systemStatusFlow: Flow<SystemStatus>,
     private val tripStateFlow: Flow<TripState>,
     // Whether location is granted, read when the location source sends no fix:
@@ -205,7 +209,12 @@ internal class HomeViewModel(
     val uiState: StateFlow<HomeUiState> =
         combine(
             coreSignals,
-            calendarFlow.catchAsDefault(HOME_VIEW_MODEL_TAG, "calendar", HomeUiState.Initial.calendar),
+            // Paired, as the typed combine takes at most five flows.
+            combine(
+                calendarFlow.catchAsDefault(HOME_VIEW_MODEL_TAG, "calendar", HomeUiState.Initial.calendar),
+                infoPanelFlow.catchAsDefault(HOME_VIEW_MODEL_TAG, "info panel", HomeUiState.Initial.info),
+                ::Pair,
+            ),
             systemStatusFlow.catchAsDefault(HOME_VIEW_MODEL_TAG, "system status", HomeUiState.Initial.systemStatus),
             tripStateFlow.catchAsDefault(HOME_VIEW_MODEL_TAG, "trip state", HomeUiState.Initial.tripState),
             routeFollow.frames
@@ -216,7 +225,7 @@ internal class HomeViewModel(
                 }
                 // The dashboard leaving ends the collection, and the engine goes with it.
                 .onCompletion { turnVoice.close() },
-        ) { core, calendar, systemStatus, tripState, (route, offered) ->
+        ) { core, (calendar, info), systemStatus, tripState, (route, offered) ->
             HomeUiState(
                 locationReading = core.locationReading,
                 address = core.address,
@@ -228,6 +237,7 @@ internal class HomeViewModel(
                 updateBadge = core.updateBadge,
                 activeRoute = route,
                 routingAvailable = offered,
+                info = info,
             )
         }.stateIn(viewModelScope, WhileUiSubscribed, HomeUiState.Initial)
 
@@ -577,6 +587,7 @@ internal val HomeViewModelFactory: ViewModelProvider.Factory =
                 weatherFlow = weather.snapshotFlow(),
                 musicStateFlow = music.stateFlow(),
                 calendarFlow = calendar.snapshotFlow(),
+                infoPanelFlow = InfoPanelGraph.get(application).snapshotFlow(),
                 systemStatusFlow = systemStatus.statusFlow(),
                 tripStateFlow = locationGraph.tripState,
                 locationGranted = application::hasLocationPermission,
