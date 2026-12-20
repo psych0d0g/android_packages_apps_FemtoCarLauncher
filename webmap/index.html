@@ -13,6 +13,15 @@
                 padding: 0;
                 background: #eaeaea;
             }
+            /* Until the first tiles arrive the page background is all the map
+         shows; keep it dark in a dark context so a cold start does not flash
+         light at night (the host's WebView is transparent until then too). */
+            @media (prefers-color-scheme: dark) {
+                html,
+                body {
+                    background: #121212;
+                }
+            }
             /* height:100% resolves to 0 inside an Android WebView (the container
          measures 0 px tall); fixed/inset fills the WebView viewport reliably
          for the GL backends, whose libraries measure the element themselves.

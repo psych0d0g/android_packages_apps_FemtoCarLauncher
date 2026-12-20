@@ -3,6 +3,7 @@ package io.github.seijikohara.femto.ui.home.components
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -35,6 +36,10 @@ internal fun createLiveMapWebView(
         // times before HWUI submits the frame (#456). A hardware layer renders the
         // page once per frame; the on-screen map and the glass sample its texture.
         setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        // A WebView paints opaque white until the page's first frame. The map fills the
+        // whole dashboard, so on a cold start that white covers the screen, blinding at
+        // night. Transparent lets the themed window background show through instead.
+        setBackgroundColor(Color.TRANSPARENT)
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         // Keep rasterizing while attached but not yet visible (the Compose
