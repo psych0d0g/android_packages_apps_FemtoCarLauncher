@@ -36,9 +36,12 @@ internal fun createLiveMapWebView(
         // times before HWUI submits the frame (#456). A hardware layer renders the
         // page once per frame; the on-screen map and the glass sample its texture.
         setLayerType(View.LAYER_TYPE_HARDWARE, null)
-        // A WebView paints opaque white until the page's first frame. The map fills the
-        // whole dashboard, so on a cold start that white covers the screen, blinding at
-        // night. Transparent lets the themed window background show through instead.
+        // A WebView paints opaque white until its page's first frame, and the map
+        // fills the dashboard, so a cold start in a dark theme flashed white. The
+        // view and the page (webmap/index.html) are transparent, so until the map
+        // draws, MapPanel's themed backdrop shows instead: the same one as before
+        // a fix arrives, in the app's own light/dark choice, which the WebView's
+        // prefers-color-scheme does not follow.
         setBackgroundColor(Color.TRANSPARENT)
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
