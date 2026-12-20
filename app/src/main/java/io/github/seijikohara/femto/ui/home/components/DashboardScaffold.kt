@@ -242,6 +242,9 @@ internal fun DashboardScaffold(
             },
         onOverviewChange = overviewHost.onOverviewChange,
         onTakesOverviewChange = overviewHost.onTakesOverviewChange,
+        // An open maximize panel covers the map up to the dock; the map shows
+        // only blurred through its glass, so it holds still meanwhile.
+        covered = openPanel != null,
     )
 
     // While a panel is open, the sliver of viewport outside the overlay box —

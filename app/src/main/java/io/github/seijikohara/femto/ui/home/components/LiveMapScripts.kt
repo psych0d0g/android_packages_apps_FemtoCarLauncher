@@ -15,6 +15,7 @@ internal object HostFunctions {
     const val UPDATE_CAMERA = "updateCamera"
     const val SET_GOOGLE_MAPS_OPTIONS = "setGoogleMapsOptions"
     const val SET_NORTH_UP = "setNorthUp"
+    const val SET_MAP_PAUSED = "setMapPaused"
     const val SET_FOLLOW = "setFollow"
     const val SET_FEATURES = "setFeatures"
     const val ON_HOST_RESUME = "onHostResume"
@@ -52,6 +53,11 @@ internal fun setGoogleMapsOptionsScript(
 
 internal fun setNorthUpScript(northUp: Boolean): String =
     "window.${HostFunctions.SET_NORTH_UP} && ${HostFunctions.SET_NORTH_UP}($northUp)"
+
+// Hold (true) or release the OSM page's frames; see setMapPaused in
+// webmap/src/bridge.ts.
+internal fun setMapPausedScript(paused: Boolean): String =
+    "window.${HostFunctions.SET_MAP_PAUSED} && ${HostFunctions.SET_MAP_PAUSED}($paused)"
 
 internal const val SET_FOLLOW_SCRIPT = "window.${HostFunctions.SET_FOLLOW} && ${HostFunctions.SET_FOLLOW}(true)"
 

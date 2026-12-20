@@ -109,7 +109,9 @@ import kotlinx.coroutines.flow.first
  *
  * [ON_START][androidx.lifecycle.Lifecycle.Event.ON_START] resumes the WebView and
  * nudges the map to re-measure/repaint; the WebView is paused only on ON_STOP (a
- * visible WebView paused on ON_PAUSE can drop its GL context).
+ * visible WebView paused on ON_PAUSE can drop its GL context). While [covered]
+ * (a dashboard panel over the map) the WebView stays resumed but the page holds
+ * its frames and receives no fixes.
  */
 @Composable
 internal fun WebMapView(
@@ -143,6 +145,10 @@ internal fun WebMapView(
     // dead page waiting for its rebuild, nor the Google map. False again when
     // this map leaves the composition.
     onTakesOverviewChange: (Boolean) -> Unit = {},
+    // True while a dashboard panel covers the map: fixes are not pushed and the
+    // page holds its frames (setMapPaused), so a hidden map stops easing and
+    // rendering; the latest fix is pushed again on uncover.
+    covered: Boolean = false,
 ) {
     val context = LocalContext.current
     // The bridge object below is registered once per WebView instance and would
@@ -654,11 +660,21 @@ internal fun WebMapView(
     // point a second time, which the page eases into as a stutter every
     // second. The push comes when the follow's point arrives, with that fix's
     // bearing.
+    //
+    // A paused page (covered by a panel) gets no fixes; its pause is pushed
+    // first, so an uncover resumes the page's frames before the re-pushed fix
+    // starts its move.
+    val paused = covered
+    LaunchedEffect(webView, pageReady.value, paused) {
+        if (!pageReady.value) return@LaunchedEffect
+        webView.evaluateJavascript(setMapPausedScript(paused), null)
+    }
     val fix = RoutePoint(location.latitude, location.longitude)
     val camera = cameraPosition(fix = fix, vehiclePosition = route.vehicle)
     LaunchedEffect(
         webView,
         pageReady.value,
+        paused,
         cameraKey(
             fix = fix,
             fixElapsedRealtimeNanos = location.elapsedRealtimeNanos,
@@ -672,7 +688,7 @@ internal fun WebMapView(
         mapConfig.leftSafeFraction,
         markerColor,
     ) {
-        if (!pageReady.value) return@LaunchedEffect
+        if (!pageReady.value || paused) return@LaunchedEffect
         val bearing = location.carriedBearing(bearingHolder)
         webView.evaluateJavascript(updateCameraScript(camera, bearing, mapConfig, markerColor), null)
     }

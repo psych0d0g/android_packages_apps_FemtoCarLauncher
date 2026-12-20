@@ -76,6 +76,8 @@ internal fun MapPanel(
     // Whether the map on screen can be asked for an overview (see WebMapView).
     // Never reported by a [mapSurface] or without a fix: neither can show one.
     onTakesOverviewChange: (Boolean) -> Unit = {},
+    // A dashboard panel covers the map; forwarded to WebMapView, which pauses it.
+    covered: Boolean = false,
     // Substitute for the live map surface; null means the real [WebMapView].
     // Screenshot tests pass a still capture, because Robolectric's WebView is a
     // shadow with no Chromium behind it — a golden could otherwise only ever show
@@ -111,6 +113,7 @@ internal fun MapPanel(
                     onLongPress = onLongPress,
                     onOverviewChange = onOverviewChange,
                     onTakesOverviewChange = onTakesOverviewChange,
+                    covered = covered,
                 )
             }
 
@@ -205,8 +208,25 @@ private val ExposedContentClearance = MapControlsStripWidth + FemtoDimens.Screen
 // readable on the widest head-unit screens.
 private val ExposedContentMaxWidth = 480.dp
 
+/**
+ * Speed (m/s) below which a fix's bearing is not trusted. GNSS course over
+ * ground is derived from motion, so near standstill it is noise: a 10 Hz
+ * receiver reports a wandering heading for a parked car, which turned the
+ * heading-up map back and forth and kept the page's still-fix gate
+ * (`isStillFollowFix` in `webmap/src/camera.ts`) from ever holding the camera.
+ * Deliberately above the trip meter's motion floor (`MIN_MOVING_SPEED_MS`): the course only settles
+ * once the vehicle moves at walking pace or faster.
+ */
+internal const val BEARING_HOLD_SPEED_MS = 1.0f
+
+/**
+ * The bearing to push to the map: the fix's own while it carries a usable one,
+ * otherwise the last usable one kept in [holder]. A fix without a bearing, a
+ * zero bearing, or a fix slower than [BEARING_HOLD_SPEED_MS] keeps the heading
+ * of the last motion.
+ */
 internal fun Location.carriedBearing(holder: FloatArray): Float =
-    if (hasBearing() && bearing != 0f) {
+    if (hasBearing() && bearing != 0f && !(hasSpeed() && speed < BEARING_HOLD_SPEED_MS)) {
         holder[0] = bearing
         bearing
     } else {

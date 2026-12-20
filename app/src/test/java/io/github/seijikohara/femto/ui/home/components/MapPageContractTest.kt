@@ -158,6 +158,7 @@ class MapPageContractTest {
             updateCameraScript(RoutePoint(35.0, 139.0), bearing = 90f, config = MapConfig(), markerColor = COLOR),
             setGoogleMapsOptionsScript(GoogleMapType.ROADMAP, traffic = true),
             setNorthUpScript(northUp = true),
+            setMapPausedScript(paused = true),
             SET_FOLLOW_SCRIPT,
             setFeaturesScript(buildings = true, terrain = true, buildingColor = COLOR),
             ON_HOST_RESUME_SCRIPT,

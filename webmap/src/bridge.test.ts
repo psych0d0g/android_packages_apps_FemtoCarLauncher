@@ -85,6 +85,7 @@ function installRecorders(): unknown[][] {
     window.setRouteAlternatives = recorder("setRouteAlternatives");
     window.setNorthUp = recorder("setNorthUp");
     window.setFollow = recorder("setFollow");
+    window.setMapPaused = recorder("setMapPaused");
     window.updateCamera = recorder("updateCamera");
     window.setRouteOverview = recorder("setRouteOverview");
     window.onHostResume = recorder("onHostResume");
@@ -143,6 +144,7 @@ describe("replayPendingCalls", () => {
         window.onHostResume();
         window.setRouteOverview(...OVERVIEW);
         window.updateCamera(...CAMERA);
+        window.setMapPaused(false);
         window.setFollow(false);
         window.setNorthUp(false);
         window.setRouteAlternatives(...ALTERNATIVES);
@@ -162,6 +164,7 @@ describe("replayPendingCalls", () => {
             ["setRouteAlternatives", ...ALTERNATIVES],
             ["setNorthUp", false],
             ["setFollow", false],
+            ["setMapPaused", false],
             ["updateCamera", ...CAMERA],
             ["setRouteOverview", ...OVERVIEW],
             ["onHostResume"],

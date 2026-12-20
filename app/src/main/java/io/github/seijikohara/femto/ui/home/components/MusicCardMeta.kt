@@ -215,7 +215,8 @@ internal fun MusicMetaAndProgress(
     // single row, since (unlike this one) they have no other clickable children.
     onExpand: (() -> Unit)? = null,
     // Scroll long title / artist / album lines to their full length while the
-    // vehicle is stationary; static ellipsis while moving. See [MetaLine].
+    // vehicle is stationary and [timeline] plays; static ellipsis while moving
+    // or paused. See [MetaLine].
     stationary: Boolean = false,
     // When non-null, a one-line caption takes the progress row's place: the
     // row's space holds the caption, left-aligned and vertically centred, and
@@ -234,6 +235,10 @@ internal fun MusicMetaAndProgress(
     val density = LocalDensity.current
     val lineGapPx = with(density) { MetaLineGap.roundToPx() }
     val progressGapPx = with(density) { FemtoDimens.CardSectionGapCompact.roundToPx() }
+    // Scroll only while something plays. A paused card is a static glance
+    // target, and an endless marquee keeps the frame clock running (about half
+    // a core on a slow head unit) for text nobody is following.
+    val marquee = stationary && timeline.isPlaying
     Layout(
         modifier = modifier.fillMaxWidth(),
         content = {
@@ -242,7 +247,7 @@ internal fun MusicMetaAndProgress(
                 text = title,
                 style = titleStyle,
                 color = MaterialTheme.colorScheme.onSurface,
-                marquee = stationary,
+                marquee = marquee,
             )
             MetaLine(
                 // Radio / stream tracks often carry no artist; show an em dash so the
@@ -250,7 +255,7 @@ internal fun MusicMetaAndProgress(
                 text = artist.orMissing(),
                 style = secondaryStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                marquee = stationary,
+                marquee = marquee,
             )
             // Composed only when showAlbum is on: the setting hides the album line
             // unconditionally, so its text must never exist in the tree (not merely
@@ -263,7 +268,7 @@ internal fun MusicMetaAndProgress(
                     text = album.orMissing(),
                     style = secondaryStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    marquee = stationary,
+                    marquee = marquee,
                     modifier = albumModifier,
                 )
             } else {

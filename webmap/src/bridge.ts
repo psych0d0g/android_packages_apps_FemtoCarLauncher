@@ -86,6 +86,12 @@ declare global {
         onHostResume: () => void;
         setFollow: (follow: boolean) => void;
         setNorthUp: (enabled: boolean) => void;
+        // True while the host covers the map (an open dashboard panel) or the
+        // thermal throttle freezes it: the page holds its frames until false.
+        // The host also stops pushing fixes meanwhile and re-pushes the latest
+        // on release. OSM only (frame-cap.ts); the Google page keeps the boot
+        // stub.
+        setMapPaused: (paused: boolean) => void;
     }
 }
 
@@ -319,6 +325,7 @@ export interface PendingBridgeCalls {
     setGoogleMapsOptions: Parameters<Window["setGoogleMapsOptions"]> | null;
     setFollow: boolean | null;
     setNorthUp: boolean | null;
+    setMapPaused: boolean | null;
     onHostResume: boolean;
 }
 
@@ -333,6 +340,7 @@ export function emptyPendingCalls(): PendingBridgeCalls {
         setGoogleMapsOptions: null,
         setFollow: null,
         setNorthUp: null,
+        setMapPaused: null,
         onHostResume: false,
     };
 }
@@ -375,6 +383,9 @@ export function installPendingStubs(): PendingBridgeCalls {
     window.setNorthUp = (e) => {
         pending.setNorthUp = e;
     };
+    window.setMapPaused = (p) => {
+        pending.setMapPaused = p;
+    };
     window.onHostResume = () => {
         pending.onHostResume = true;
     };
@@ -395,6 +406,7 @@ export function replayPendingCalls(pending: PendingBridgeCalls): void {
     if (pending.setRouteAlternatives) window.setRouteAlternatives(...pending.setRouteAlternatives);
     if (pending.setNorthUp != null) window.setNorthUp(pending.setNorthUp);
     if (pending.setFollow != null) window.setFollow(pending.setFollow);
+    if (pending.setMapPaused != null) window.setMapPaused(pending.setMapPaused);
     if (pending.updateCamera) window.updateCamera(...pending.updateCamera);
     if (pending.setRouteOverview) window.setRouteOverview(...pending.setRouteOverview);
     if (pending.onHostResume) window.onHostResume();
@@ -470,7 +482,9 @@ export function frameSampleDetail(intervalsMs: number[]): string {
 // statistics measure the launcher's Compose frames, which stay on time while
 // the WebView's renderer is saturated by a heavy map — this is the number
 // that shows that. requestAnimationFrame only fires while the page is
-// visible, so a hidden page simply pauses mid-burst and resumes with it.
+// visible, so a hidden page simply pauses mid-burst and resumes with it. On
+// the OSM page the frames come through the frame cap (frame-cap.ts), so the
+// sample reads the capped cadence, and a paused map pauses the burst too.
 export function startFrameSampler(report: (kind: MapEventKind, detail: string) => void): void {
     const burst = { last: 0, intervals: [] as number[] };
     const onFrame = (now: number): void => {
