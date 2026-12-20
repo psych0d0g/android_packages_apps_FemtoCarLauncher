@@ -1,5 +1,7 @@
 package io.github.seijikohara.femto.ui.settings.components
 
+import io.github.seijikohara.femto.data.location.MIN_LOCATION_INTERVAL_MS
+
 /**
  * The bounds of the Settings sliders, in the unit each setting stores. One object rather than a constant per section,
  * so SettingRangesDocsTest can hold the website's settings page to the same values the sliders use.
@@ -30,7 +32,9 @@ internal object SettingRanges {
     const val MAX_MAP_MARKER_POS = 100
 
     const val LOCATION_INTERVAL_STEP_MS = 250L
-    const val MIN_LOCATION_INTERVAL_STEPS = 1
+
+    // The store's floor (MIN_LOCATION_INTERVAL_MS): faster fixes only add load.
+    const val MIN_LOCATION_INTERVAL_STEPS = (MIN_LOCATION_INTERVAL_MS / LOCATION_INTERVAL_STEP_MS).toInt()
     const val MAX_LOCATION_INTERVAL_STEPS = 8
     const val MIN_LOCATION_MIN_DISTANCE = 0
     const val MAX_LOCATION_MIN_DISTANCE = 25

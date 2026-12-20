@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 @RunWith(RobolectricTestRunner::class)
 class LocationPreferencesTest {
     @Test
-    fun `an empty store reads Default and a reset restores it after every field changed`() =
+    fun `an empty store reads Default, an interval under the floor reads as the floor, and a reset restores Default`() =
         runTest {
             val store = LocationPreferences(ApplicationProvider.getApplicationContext())
             store.resetToDefaults()
@@ -28,6 +28,9 @@ class LocationPreferencesTest {
             store.setTrackRecordingEnabled(false)
             store.setTrackRetention(TrackRetentionSetting.UNLIMITED)
             val changed = store.settings.first()
+            // An interval under the floor (the old 250 ms default) reads as the floor.
+            store.setIntervalMillis(250L)
+            val floored = store.settings.first().intervalMillis
             store.resetToDefaults()
 
             assertEquals(LocationSettings.Default, empty)
@@ -43,6 +46,7 @@ class LocationPreferencesTest {
                 ),
                 changed,
             )
+            assertEquals(MIN_LOCATION_INTERVAL_MS, floored)
             assertEquals(LocationSettings.Default, store.settings.first())
         }
 }

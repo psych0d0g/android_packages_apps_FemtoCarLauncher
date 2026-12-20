@@ -150,7 +150,7 @@ class SettingsViewModelTest {
         runTest(dispatcher) {
             val display = store.mutateAllAwayFromDefault()
             locationStore.setQuality(LocationQualitySetting.LOW_POWER)
-            locationStore.setIntervalMillis(1_000L)
+            locationStore.setIntervalMillis(2_000L)
             locationStore.setMinUpdateDistanceMeters(5)
             locationStore.setBackgroundRangingEnabled(true)
             locationStore.setTripAutoReset(TripAutoResetSetting.HOURS_12)
@@ -320,9 +320,9 @@ class SettingsViewModelTest {
     @Test
     fun `SetLocationIntervalMillis writes the value to the store`() =
         runTest(dispatcher) {
-            viewModel().onAction(SettingsAction.SetLocationIntervalMillis(1_000L))
+            viewModel().onAction(SettingsAction.SetLocationIntervalMillis(2_000L))
             advanceUntilIdle()
-            assertEquals(1_000L, locationStore.settings.first().intervalMillis)
+            assertEquals(2_000L, locationStore.settings.first().intervalMillis)
         }
 
     @Test

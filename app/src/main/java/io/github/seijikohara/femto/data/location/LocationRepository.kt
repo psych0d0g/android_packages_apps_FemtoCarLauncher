@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.callbackFlow
@@ -32,8 +33,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.launch
 
 private const val TAG = "LocationRepository"
+
+private const val NANOS_PER_MS = 1_000_000L
 
 // Every provider the launcher reads a position from, each on its own (rawLocationFlow says why both): the one list
 // for the location flow's registrations and for a request for the current position ([PlatformCurrentFixSource]).
@@ -64,12 +68,20 @@ internal class LocationRepository(
     // the last position immediately rather than an empty screen, and the next live update
     // overwrites it. A stale fix is strictly better than no fix for an at-a-glance dashboard.
     //
-    // Both GPS_PROVIDER and NETWORK_PROVIDER are registered so the launcher honors the
+    // GPS_PROVIDER is always registered; NETWORK_PROVIDER only while [NetworkProviderDemand]
+    // wants it: until the first live GPS fix, again once the GPS provider's last-known fix is
+    // older than [GPS_SILENCE_MS] (polled every [GPS_POLL_MS]; see
+    // [NetworkProviderDemand.onGpsAge] for why listener deliveries cannot be the signal), and
+    // for good when GPS cannot be registered. A registered network provider makes the
+    // platform's network location service run a Wi-Fi scan every ~20 s, which on a head unit
+    // with its own antenna only pays off for the first fix. The fallback keeps the
     // ACCESS_COARSE_LOCATION manifest contract: a coarse-only ("Approximate") grant makes
     // GPS_PROVIDER throw SecurityException while NETWORK_PROVIDER still delivers fixes at
-    // degraded precision, and a device without network location still gets GPS. Each provider
-    // is guarded by its own runCatching so a SecurityException or a missing provider on one
-    // never disturbs the other. A per-provider failure is dropped (no null emission) so a
+    // degraded precision, and a device without a GPS provider gets network fixes only. Each
+    // provider has its own listener (removeUpdates drops every registration of a listener) and
+    // its own runCatching, so a failure on one never disturbs the other. Both caches are
+    // seeded whether or not their provider ends up registered, and a seed never counts as a
+    // live GPS fix. A per-provider failure is dropped (no null emission) so a
     // working provider is never blanked by the other's absence — and so is an empty cache
     // once ANYTHING seeded: getLastKnownLocation returns null for a provider that has never
     // fixed, and forwarding that null would blank the fix the other provider just delivered
@@ -96,9 +108,60 @@ internal class LocationRepository(
                 awaitClose { }
                 return@callbackFlow
             }
-            // One listener shared across both registrations; each fix is forwarded verbatim.
-            val listener = LocationListenerCompat { location -> trySend(location) }
+            // Everything below runs on the main looper (the flow's context and the listeners'
+            // looper), so the demand state needs no synchronisation.
+            val request = settings.toLocationRequest()
             var seeded = false
+            var demand = NetworkProviderDemand()
+            var networkRegistered = false
+
+            fun register(
+                provider: String,
+                listener: LocationListenerCompat,
+            ): Boolean =
+                runCatching {
+                    LocationManagerCompat.requestLocationUpdates(
+                        locationManager,
+                        provider,
+                        request,
+                        listener,
+                        Looper.getMainLooper(),
+                    )
+                }.onFailure { logProviderFailure("register", provider, it) }.isSuccess
+
+            // Each fix is forwarded verbatim.
+            val networkListener = LocationListenerCompat { location -> trySend(location) }
+
+            fun syncNetwork() {
+                when {
+                    demand.networkWanted && !networkRegistered -> {
+                        networkRegistered = register(LocationManager.NETWORK_PROVIDER, networkListener)
+                        Log.d(TAG, "NETWORK_PROVIDER registered=$networkRegistered")
+                    }
+
+                    !demand.networkWanted && networkRegistered -> {
+                        locationManager.removeUpdates(networkListener)
+                        networkRegistered = false
+                        Log.d(TAG, "NETWORK_PROVIDER released after a live GPS fix")
+                    }
+                }
+            }
+
+            val gpsListener =
+                LocationListenerCompat { location ->
+                    trySend(location)
+                    demand = demand.onGpsFix()
+                    syncNetwork()
+                }
+
+            // Age of the GPS provider's newest fix, or null when it never fixed or the read
+            // fails. Not the listener's own deliveries: the request's minimum update distance
+            // withholds those while parked, although the chip keeps fixing.
+            fun gpsFixAgeMs(): Long? =
+                runCatching { locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER) }
+                    .onFailure { logProviderFailure("getLastKnownLocation", LocationManager.GPS_PROVIDER, it) }
+                    .getOrNull()
+                    ?.let { (nowElapsedRealtimeNanos() - it.elapsedRealtimeNanos) / NANOS_PER_MS }
 
             LocationProviders.forEach { provider ->
                 runCatching {
@@ -109,21 +172,27 @@ internal class LocationRepository(
                         trySend(it)
                     }
                 }.onFailure { logProviderFailure("getLastKnownLocation", provider, it) }
+            }
 
-                runCatching {
-                    LocationManagerCompat.requestLocationUpdates(
-                        locationManager,
-                        provider,
-                        settings.toLocationRequest(),
-                        listener,
-                        Looper.getMainLooper(),
-                    )
-                }.onFailure { logProviderFailure("register", provider, it) }
+            demand = demand.copy(gpsRegistered = register(LocationManager.GPS_PROVIDER, gpsListener))
+            if (demand.gpsRegistered) {
+                launch {
+                    while (true) {
+                        demand = demand.onGpsAge(gpsFixAgeMs())
+                        syncNetwork()
+                        delay(GPS_POLL_MS)
+                    }
+                }
+            } else {
+                syncNetwork()
             }
 
             if (!seeded) trySend(null)
 
-            awaitClose { locationManager.removeUpdates(listener) }
+            awaitClose {
+                locationManager.removeUpdates(gpsListener)
+                locationManager.removeUpdates(networkListener)
+            }
         }.flowOn(Dispatchers.Main.immediate)
 
     // Newest boot-clock timestamp forwarded to consumers. Repository-scoped rather than
@@ -207,11 +276,12 @@ private fun LocationSettings.toLocationRequest(): LocationRequestCompat =
     LocationRequestCompat
         .Builder(intervalMillis)
         .setQuality(quality.toCompatQuality())
-        // The head unit runs on vehicle power: never throttle below the requested
-        // interval — let the GNSS chip deliver fixes as fast as it emits them. The
-        // interval itself is the user-facing rate knob, so a separate min-interval
-        // setting would only duplicate it.
-        .setMinUpdateIntervalMillis(0L)
+        // Throttle delivery to the requested interval: a GNSS chip emitting at
+        // 5-10 Hz would otherwise push every fix through Compose and the map
+        // bridge, which is the CPU/GPU load the interval exists to bound. The
+        // interval is the user-facing rate knob (floored at
+        // MIN_LOCATION_INTERVAL_MS), so the min interval simply follows it.
+        .setMinUpdateIntervalMillis(intervalMillis.coerceAtLeast(MIN_LOCATION_INTERVAL_MS))
         .setMinUpdateDistanceMeters(minUpdateDistanceMeters.toFloat())
         .build()
 

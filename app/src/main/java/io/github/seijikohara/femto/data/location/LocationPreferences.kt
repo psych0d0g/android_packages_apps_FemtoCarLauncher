@@ -27,11 +27,21 @@ private const val TAG = "LocationPreferences"
 internal enum class LocationQualitySetting { HIGH_ACCURACY, BALANCED, LOW_POWER }
 
 /**
- * Default location-request interval (ms). 250 ms asks for fixes faster than the
- * common 1 Hz GNSS cadence so chips capable of more deliver more; a 1 Hz-capped
- * chip simply keeps emitting at 1 Hz.
+ * Default location-request interval (ms). 1 Hz is what the map follow camera,
+ * the trip meter and the 1 Hz track-log gate are tuned for. Faster requests
+ * gain no visible smoothness (the camera eases between fixes) but multiply the
+ * per-fix cost (Compose recomposition, a WebView bridge call and a map move),
+ * which on a 10 Hz GNSS chip kept a slow head unit rendering flat out into a
+ * thermal shutdown.
  */
-internal const val DEFAULT_LOCATION_INTERVAL_MS = 250L
+internal const val DEFAULT_LOCATION_INTERVAL_MS = 1_000L
+
+/**
+ * Floor for the location-request interval (ms). Stored values below it (the
+ * old 250 ms default, or a slider position from before the floor existed) are
+ * raised to it on read, so no migration step is needed.
+ */
+internal const val MIN_LOCATION_INTERVAL_MS = 1_000L
 
 /** Default minimum distance (m) between fixes; 0 delivers every fix. */
 internal const val DEFAULT_LOCATION_MIN_DISTANCE_M = 0
@@ -184,7 +194,9 @@ internal class LocationPreferences(
             .map { prefs ->
                 LocationSettings(
                     quality = prefs[QUALITY_KEY].toEnumOr(LocationSettings.Default.quality),
-                    intervalMillis = prefs[INTERVAL_KEY] ?: LocationSettings.Default.intervalMillis,
+                    intervalMillis =
+                        (prefs[INTERVAL_KEY] ?: LocationSettings.Default.intervalMillis)
+                            .coerceAtLeast(MIN_LOCATION_INTERVAL_MS),
                     minUpdateDistanceMeters =
                         prefs[MIN_DISTANCE_KEY] ?: LocationSettings.Default.minUpdateDistanceMeters,
                     backgroundRangingEnabled =
@@ -201,7 +213,9 @@ internal class LocationPreferences(
     }
 
     override suspend fun setIntervalMillis(value: Long) {
-        context.locationDataStore.editOrLog(TAG) { it[INTERVAL_KEY] = value }
+        context.locationDataStore.editOrLog(TAG) {
+            it[INTERVAL_KEY] = value.coerceAtLeast(MIN_LOCATION_INTERVAL_MS)
+        }
     }
 
     override suspend fun setMinUpdateDistanceMeters(value: Int) {
