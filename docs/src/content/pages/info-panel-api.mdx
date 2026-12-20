@@ -188,9 +188,11 @@ On Android 11 and later, the client also needs to see the launcher: add `<querie
 
 ## Try it from a computer
 
-With Android Debug Bridge (`adb`), the shell can publish too. It shows up under **Settings → Panels → Info sources** as the shell, which counts as preinstalled, so its data shows at once.
+With Android Debug Bridge (`adb`), the `content` tool can publish too. It splits its `--extra` bindings at every colon, so each colon inside the JSON is escaped as `\:`, here with `sed`:
 
 ```sh
-adb shell content call --uri content://io.github.seijikohara.femto.infopanel --method publish \
-  --extra payload:s:'{"v":1,"title":"Test","entries":[{"key":"t","label":"Coolant","value":"88","unit":"°C"}]}'
+PAYLOAD='{"v":1,"title":"Test","entries":[{"key":"t","label":"Coolant","value":"88","unit":"°C"}]}'
+adb shell "content call --uri content://io.github.seijikohara.femto.infopanel --method publish --extra 'payload:s:$(printf '%s' "$PAYLOAD" | sed 's/:/\\:/g')'"
 ```
+
+The caller shows up under **Settings → Panels → Info sources** like any other app and needs the driver's approval once: after `adb root` it is `root`, a process with no app behind it, so it is never treated as preinstalled.
