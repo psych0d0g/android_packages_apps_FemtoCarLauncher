@@ -704,10 +704,10 @@ private fun NavButton(
 @Composable
 private fun EditableNavButton(
     id: DockNavId,
-    active: Boolean = false,
     onAction: (HomeAction) -> Unit,
     onEnterEdit: () -> Unit,
     modifier: Modifier = Modifier,
+    active: Boolean = false,
     updateBadge: Boolean = false,
 ) {
     val spec = navSpecFor(id)

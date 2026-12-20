@@ -150,7 +150,13 @@ private fun TransportButton(
     val shape = RoundedCornerShape(12.dp)
     val content =
         if (primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-    val fill = if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.055f)
+    val fill = if (primary) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurface.copy(
+            alpha = 0.055f,
+        )
+    }
     val line = if (primary) Color.Transparent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
     Box(
         modifier =

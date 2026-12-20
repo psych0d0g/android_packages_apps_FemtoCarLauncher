@@ -277,7 +277,8 @@ internal fun Typography.unitLabel(): TextStyle = labelSmall.copy(fontWeight = st
  * titleLarge's own weight). Named here rather than copied inline at the call
  * site (design rule: no ad-hoc TextStyle literals in components).
  */
-internal fun Typography.panelMetric(): TextStyle = titleLarge.copy(fontWeight = strongWeight, fontFamily = ValueFontFamily, letterSpacing = VALUE_TRACKING_EM.em)
+internal fun Typography.panelMetric(): TextStyle =
+    titleLarge.copy(fontWeight = strongWeight, fontFamily = ValueFontFamily, letterSpacing = VALUE_TRACKING_EM.em)
 
 /**
  * Return body text relaxed to the [FemtoDimens.GlanceTextSize] glance floor for
@@ -321,22 +322,28 @@ internal fun Typography.glanceCaption(
         fontFeatureSettings = fontFeatureSettings,
     )
 
+// AVIN Avant 4 fork: a measured value at glance-caption size (vehicle rows, dock
+// status values) in the monospace value face.
+internal fun Typography.glanceValue(): TextStyle =
+    glanceCaption().copy(fontFamily = ValueFontFamily, letterSpacing = VALUE_TRACKING_EM.em)
+
+// AVIN Avant 4 fork: vehicle card rows (label / value) one step up from the glance
+// caption, as in the Forge app's value rows.
+internal fun Typography.vehicleRowLabel(): TextStyle = bodyMedium
+
+internal fun Typography.vehicleRowValue(): TextStyle =
+    bodyLarge.copy(
+        fontFamily = ValueFontFamily,
+        letterSpacing = VALUE_TRACKING_EM.em,
+        fontFeatureSettings = TabularFigures,
+    )
+
 /**
  * Return the music transport's position / duration caption style. Sized at
  * the [FemtoDimens.GlanceTextSize] glance floor — the progress-caption
  * relaxation AGENTS.md#automotive-overrides routes through that token — with
  * tabular figures so the ticking position never reflows the progress row.
  */
-// AVIN Avant 4 fork: a measured value at glance-caption size (vehicle rows, dock
-// status values) in the monospace value face.
-internal fun Typography.glanceValue(): TextStyle = glanceCaption().copy(fontFamily = ValueFontFamily, letterSpacing = VALUE_TRACKING_EM.em)
-
-// AVIN Avant 4 fork: vehicle card rows (label / value) one step up from the glance
-// caption, as in the Forge app's value rows.
-internal fun Typography.vehicleRowLabel(): TextStyle = bodyMedium
-internal fun Typography.vehicleRowValue(): TextStyle =
-    bodyLarge.copy(fontFamily = ValueFontFamily, letterSpacing = VALUE_TRACKING_EM.em, fontFeatureSettings = TabularFigures)
-
 internal fun Typography.progressCaption(): TextStyle =
     labelMedium.copy(
         fontSize = FemtoDimens.GlanceTextSize,
