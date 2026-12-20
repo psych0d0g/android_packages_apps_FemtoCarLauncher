@@ -3,13 +3,19 @@ package io.github.seijikohara.femto.ui.home
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.seijikohara.femto.data.display.DriverSide
 import io.github.seijikohara.femto.data.display.UiScale
+import io.github.seijikohara.femto.data.vehicle.DEFAULT_SUPPLY_WARN_MV
+import io.github.seijikohara.femto.data.vehicle.ModemState
+import io.github.seijikohara.femto.data.vehicle.VehicleState
 import io.github.seijikohara.femto.testfixtures.DashboardFixtures
 import io.github.seijikohara.femto.testfixtures.DashboardForCapture
 import io.github.seijikohara.femto.testfixtures.DashboardGeometries
 import io.github.seijikohara.femto.testfixtures.RobolectricHaze
 import io.github.seijikohara.femto.testfixtures.ScreenshotCompareOptions
+import io.github.seijikohara.femto.testfixtures.UpstreamDockConfig
 import io.github.seijikohara.femto.testfixtures.fakeLastPlayedState
+import io.github.seijikohara.femto.testfixtures.fakeSystemStatus
 import io.github.seijikohara.femto.testfixtures.goldenPath
+import io.github.seijikohara.femto.ui.home.components.DockConfig
 import io.github.seijikohara.femto.ui.home.components.PreviewDashboardSettings
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -250,6 +256,29 @@ class DashboardScreenshotTest {
     fun dashboard_phone_landscape_turn_card() =
         capture("phone-landscape-915x412-turn-card", uiState = DashboardFixtures.routeTurnState)
 
+    // AVIN Avant 4 fork: the fork's dashboard on the Avant 4's 1024x600 display at night: the nine-button dock with
+    // the playing source lit, and the vehicle app's supply voltage and cellular stick in the status cluster.
+    @Test
+    @Config(qualifiers = DashboardGeometries.BUDGET_1024X600)
+    fun dashboard_avant4_1024x600_dark() =
+        capture(
+            "avant4-1024x600-dark",
+            darkTheme = true,
+            uiState =
+                DashboardFixtures.state.copy(
+                    systemStatus =
+                        fakeSystemStatus(
+                            vehicle =
+                                VehicleState(
+                                    supplyMv = 12_400,
+                                    supplyWarnMv = DEFAULT_SUPPLY_WARN_MV,
+                                    modem = ModemState(type = "LTE", operator = "Op", level = 4, roaming = false),
+                                ),
+                        ),
+                ),
+            dock = DockConfig(),
+        )
+
     private fun capture(
         name: String,
         uiScale: UiScale = UiScale.MEDIUM,
@@ -257,6 +286,7 @@ class DashboardScreenshotTest {
         darkTheme: Boolean = false,
         uiState: HomeUiState = DashboardFixtures.state,
         is24Hour: Boolean = PreviewDashboardSettings.is24Hour,
+        dock: DockConfig = UpstreamDockConfig,
     ) {
         captureRoboImage(
             filePath = goldenPath("dashboard-$name"),
@@ -268,6 +298,7 @@ class DashboardScreenshotTest {
                 driverSide = driverSide,
                 uiState = uiState,
                 is24Hour = is24Hour,
+                dock = dock,
             )
         }
     }

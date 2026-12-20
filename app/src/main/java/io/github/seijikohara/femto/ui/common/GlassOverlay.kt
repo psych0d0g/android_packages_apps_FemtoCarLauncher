@@ -26,8 +26,6 @@ import io.github.seijikohara.femto.data.display.DEFAULT_GLASS_SHADOW_SIZE_DP
 import io.github.seijikohara.femto.data.display.DEFAULT_GLASS_SHOW_BORDER
 import io.github.seijikohara.femto.data.display.DEFAULT_GLASS_TINT_SCALE
 import io.github.seijikohara.femto.ui.theme.FemtoDimens
-import io.github.seijikohara.femto.ui.theme.LocalFemtoDarkTheme
-import io.github.seijikohara.femto.ui.theme.dividerColor
 
 /**
  * Glass blur + tint, plus an optional outline and drop shadow, for the map
@@ -85,6 +83,9 @@ internal fun Modifier.glassEffect(
 // Hairline width for the optional glass outline.
 private val GlassBorderWidth = 1.dp
 
+// AVIN Avant 4 fork: opacity of the glass outline (the Forge line is white at 9-16 %).
+private const val GLASS_LINE_ALPHA = 0.12f
+
 /**
  * The complete glass-chrome recipe shared by every map overlay (clock, speed, map
  * controls), the dashboard cards, and the dock: an optional drop shadow, clip to
@@ -117,7 +118,9 @@ internal fun Modifier.glassChrome(
                 // the explicit clip below frosts the backdrop; the shadow only needs to
                 // draw in the margin outside the shape.
                 val shadowColor =
-                    (if (LocalFemtoDarkTheme.current) Color.White else Color.Black)
+                    // AVIN Avant 4 fork: a dark drop shadow in both themes (Forge panels);
+                    // the white glow softened the panel edge on the dark map.
+                    Color.Black
                         .copy(alpha = glassShadowAlpha(glassConfig.shadowIntensity))
                 Modifier.shadow(
                     elevation = glassConfig.shadowSize,
@@ -133,11 +136,11 @@ internal fun Modifier.glassChrome(
         .glassEffect(hazeState, glassConfig.blurRadius, glassConfig.tintScale)
         .then(
             if (glassConfig.showBorder) {
-                // Same hairline as the dock / speed-panel dividers: outlineVariant at the
-                // shared DividerAlpha, so the opt-in panel outline reads as one family.
+                // AVIN Avant 4 fork: the Forge panel line (onSurface at 12 %), visible on
+                // the dark glass, where the shared divider colour vanished.
                 Modifier.border(
                     GlassBorderWidth,
-                    dividerColor(),
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = GLASS_LINE_ALPHA),
                     shape,
                 )
             } else {

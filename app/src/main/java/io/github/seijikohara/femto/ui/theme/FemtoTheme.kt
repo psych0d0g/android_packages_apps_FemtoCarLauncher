@@ -3,8 +3,10 @@ package io.github.seijikohara.femto.ui.theme
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -17,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.rememberDynamicColorScheme
 import io.github.seijikohara.femto.data.display.AccentColor
@@ -119,8 +122,8 @@ fun FemtoTheme(
     ) {
         // Colors, motion and type are always passed: at the root a null argument
         // falls back to the Expressive baseline (fixed purple colors, the
-        // expressive motion whatever the MotionTier, the default font). Shapes
-        // stay null, which resolves to the M3 default Shapes(), as before.
+        // expressive motion whatever the MotionTier, the default font). AVIN
+        // Avant 4 fork: the shapes are the Forge radii (FemtoShapes).
         MaterialExpressiveTheme(
             colorScheme = target.animated(),
             motionScheme = Motion.scheme(motionTier),
@@ -129,10 +132,24 @@ fun FemtoTheme(
                 FemtoWeights.of(fontWeightStep),
                 fontLetterSpacingCentiEm / CENTI_EM_PER_EM,
             ),
+            shapes = FemtoShapes,
             content = content,
         )
     }
 }
+
+// AVIN Avant 4 fork: the corner radii of the head unit's Forge DSP and CD changer
+// apps and its system overlays (controls 8 dp, cards 10 dp, sheets 16 dp) instead
+// of the M3 defaults (medium 12, extraLarge 28). Large stays at the M3 16 dp: at
+// the Forge 12 dp a maximize panel draws a faint line where its scroll-edge
+// divider sits at rest (MaximizePanelScrollEdgeTest).
+private val FemtoShapes =
+    Shapes(
+        small = RoundedCornerShape(8.dp),
+        medium = RoundedCornerShape(10.dp),
+        large = RoundedCornerShape(16.dp),
+        extraLarge = RoundedCornerShape(16.dp),
+    )
 
 // fontLetterSpacingCentiEm arrives in centi-em (hundredths of an em); Compose's
 // letterSpacing wants a plain em fraction, so convert by dividing by this.

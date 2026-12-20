@@ -61,7 +61,7 @@ internal suspend fun DisplaySettingsStore.mutateAllAwayFromDefault(): DisplaySet
     setMapTerrain(true)
     setGlassBlurRadius(5)
     setGlassTintScale(90)
-    setGlassShowBorder(true)
+    setGlassShowBorder(!DisplaySettings.Default.glassShowBorder)
     setGlassShadowEnabled(false)
     setGlassShadowIntensity(70)
     setGlassShadowSizeDp(16)

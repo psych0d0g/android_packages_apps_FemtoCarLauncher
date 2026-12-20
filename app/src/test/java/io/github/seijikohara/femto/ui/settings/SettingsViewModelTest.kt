@@ -3,6 +3,7 @@ package io.github.seijikohara.femto.ui.settings
 import io.github.seijikohara.femto.data.calendar.CalendarCatalogState
 import io.github.seijikohara.femto.data.display.AccentColor
 import io.github.seijikohara.femto.data.display.AssistantLaunchSetting
+import io.github.seijikohara.femto.data.display.DEFAULT_GLASS_TINT_SCALE
 import io.github.seijikohara.femto.data.display.DisplaySettings
 import io.github.seijikohara.femto.data.display.DockPosition
 import io.github.seijikohara.femto.data.display.DockWidth
@@ -746,7 +747,7 @@ class SettingsViewModelTest {
         runTest(dispatcher) {
             val vm = viewModel()
             assertEquals(16, vm.uiState.value.display.glassBlurRadius)
-            assertEquals(50, vm.uiState.value.display.glassTintScale)
+            assertEquals(DEFAULT_GLASS_TINT_SCALE, vm.uiState.value.display.glassTintScale)
             vm.onAction(SettingsAction.SetGlassBlurRadius(12))
             vm.onAction(SettingsAction.SetGlassTintScale(60))
             advanceUntilIdle()
@@ -757,9 +758,9 @@ class SettingsViewModelTest {
     @Test
     fun `SetGlassShowBorder writes the value to the store`() =
         runTest(dispatcher) {
-            viewModel().onAction(SettingsAction.SetGlassShowBorder(true))
+            viewModel().onAction(SettingsAction.SetGlassShowBorder(false))
             advanceUntilIdle()
-            assertEquals(true, store.settings.first().glassShowBorder)
+            assertEquals(false, store.settings.first().glassShowBorder)
         }
 
     @Test

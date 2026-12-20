@@ -1,5 +1,6 @@
 package io.github.seijikohara.femto.ui.home.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,7 +33,6 @@ import com.composables.icons.lucide.SkipBack
 import com.composables.icons.lucide.SkipForward
 import io.github.seijikohara.femto.R
 import io.github.seijikohara.femto.data.music.MusicCommand
-import io.github.seijikohara.femto.ui.common.PanelIconButtonShape
 import io.github.seijikohara.femto.ui.locale.LtrLayout
 import io.github.seijikohara.femto.ui.theme.FemtoDimens
 import io.github.seijikohara.femto.ui.theme.FemtoIcon
@@ -188,11 +188,20 @@ private fun SkipButton(
     interactionSource: MutableInteractionSource? = null,
 ) = IconButton(
     onClick = onClick,
-    shapes = IconButtonDefaults.shapes(shape = PanelIconButtonShape),
+    shapes = IconButtonDefaults.shapes(shape = MaterialTheme.shapes.large),
+    // AVIN Avant 4 fork: a raised Forge button, a faint fill with a faint line.
+    colors =
+        IconButtonDefaults.iconButtonColors(
+            containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = SKIP_FILL_ALPHA),
+        ),
     modifier =
         modifier
             .size(FemtoDimens.MusicTransportButton)
-            .semantics { contentDescription = description },
+            .border(
+                TransportLineWidth,
+                MaterialTheme.colorScheme.onSurface.copy(alpha = SKIP_LINE_ALPHA),
+                MaterialTheme.shapes.large,
+            ).semantics { contentDescription = description },
     interactionSource = interactionSource,
 ) {
     FemtoIcon(
@@ -225,10 +234,13 @@ private fun PlayPauseButton(
         modifier
             .size(width = FemtoDimens.MusicPlayButton, height = FemtoDimens.MusicTransportButton)
             .semantics { contentDescription = description },
+    // AVIN Avant 4 fork: the Forge play button, filled in the accent with dark ink.
     colors =
         IconButtonDefaults.iconToggleButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary,
-            checkedContentColor = MaterialTheme.colorScheme.primary,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            checkedContainerColor = MaterialTheme.colorScheme.primary,
+            checkedContentColor = MaterialTheme.colorScheme.onPrimary,
         ),
     interactionSource = interactionSource,
 ) {
@@ -244,6 +256,11 @@ private fun PlayPauseButton(
         )
     }
 }
+
+// AVIN Avant 4 fork: the skip buttons' fill and line (onSurface at 5.5 % and 16 %).
+private const val SKIP_FILL_ALPHA = 0.055f
+private const val SKIP_LINE_ALPHA = 0.16f
+private val TransportLineWidth = 1.dp
 
 // The play / pause glyphs, which carry no semantics of their own: the motion
 // tests count them while the two dissolve.
@@ -269,7 +286,12 @@ internal fun ResumeButton(
         modifier
             .size(width = FemtoDimens.MusicPlayButton, height = FemtoDimens.MusicTransportButton)
             .semantics { contentDescription = description },
-    colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+    // AVIN Avant 4 fork: filled like the transport row's play button.
+    colors =
+        IconButtonDefaults.iconButtonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
 ) {
     FemtoIcon(
         imageVector = Lucide.Play,

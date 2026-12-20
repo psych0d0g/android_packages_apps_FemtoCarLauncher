@@ -56,7 +56,7 @@ import io.github.seijikohara.femto.ui.locale.asciiStringResource
 import io.github.seijikohara.femto.ui.locale.contentDirection
 import io.github.seijikohara.femto.ui.theme.FemtoIcon
 import io.github.seijikohara.femto.ui.theme.Motion
-import io.github.seijikohara.femto.ui.theme.glanceCaption
+import io.github.seijikohara.femto.ui.theme.glanceValue
 
 // Every indicator's icon size and the gap between indicators. DashboardDock's
 // DockStatusSideReserve is derived from both, so a change here re-derives it.
@@ -347,7 +347,7 @@ private fun GpsIndicator(
         )
         Text(
             text = asciiStringResource(R.string.status_gps_satellites, count),
-            style = MaterialTheme.typography.glanceCaption(),
+            style = MaterialTheme.typography.glanceValue(),
             color = tint,
             maxLines = 1,
         )
@@ -382,7 +382,7 @@ private fun BatteryIndicator(
             // Render an em-dash while the percent is unknown (cold start / battery-less
             // unit) so the cluster never reads as a dead 0% battery.
             text = if (pct == null) MISSING_VALUE else asciiStringResource(R.string.battery_percent, pct),
-            style = MaterialTheme.typography.glanceCaption(),
+            style = MaterialTheme.typography.glanceValue(),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             // The icon's description already says the percent, and the indicator
@@ -450,7 +450,7 @@ private fun ModemIndicator(
         )
         Text(
             text = type.ifEmpty { MISSING_VALUE },
-            style = MaterialTheme.typography.glanceCaption().contentDirection(),
+            style = MaterialTheme.typography.glanceValue().contentDirection(),
             color = tint,
             maxLines = 1,
             modifier = Modifier.clearAndSetSemantics {},
@@ -493,7 +493,7 @@ private fun SupplyIndicator(
         )
         Text(
             text = volts?.let { asciiStringResource(R.string.status_supply_volts, it) } ?: MISSING_VALUE,
-            style = MaterialTheme.typography.glanceCaption(),
+            style = MaterialTheme.typography.glanceValue(),
             color = if (isLow) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             // The icon's description already says the voltage.

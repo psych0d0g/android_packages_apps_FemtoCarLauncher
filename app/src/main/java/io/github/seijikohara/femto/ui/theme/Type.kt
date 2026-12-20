@@ -232,6 +232,20 @@ internal val Typography.lightWeight: FontWeight get() = FontWeight((normalWeight
 internal val TabularFigures = "tnum"
 
 /**
+ * AVIN Avant 4 fork: measured values (speed, turn distances, panel metrics,
+ * trip metrics, dock status values) render in the system monospace face, like
+ * the head unit's Forge DSP and CD changer apps and its status bar clock, so the
+ * whole head unit reads as one design. Labels and body text keep the user's
+ * font, and so do the card heroes ([bigNumber]): the wider face there moves the
+ * cards and the route and turn cards placed around them.
+ */
+internal val ValueFontFamily: FontFamily = FontFamily.Monospace
+
+// AVIN Avant 4 fork: the system monospace face runs wide; tighten it towards the
+// Forge app's look.
+private const val VALUE_TRACKING_EM = -0.06f
+
+/**
  * Return the shared big-number display style used for the calendar big-day and
  * the weather big-temperature anchors. Derived from [Typography.displayLarge]
  * plus tabular figures so the large numeral never reflows the row beside it.
@@ -277,6 +291,8 @@ internal fun Typography.heroNumeral(weight: FontWeight = strongWeight): TextStyl
         fontWeight = weight,
         lineHeight = FemtoDimens.Text4Xl,
         fontFeatureSettings = TabularFigures,
+        fontFamily = ValueFontFamily,
+        letterSpacing = VALUE_TRACKING_EM.em,
     )
 
 /**
@@ -294,6 +310,8 @@ internal fun Typography.glanceMetric(lineHeight: TextUnit = titleSmall.lineHeigh
         fontWeight = strongWeight,
         lineHeight = lineHeight,
         fontFeatureSettings = TabularFigures,
+        fontFamily = ValueFontFamily,
+        letterSpacing = VALUE_TRACKING_EM.em,
     )
 
 /**
@@ -328,7 +346,8 @@ internal fun Typography.unitLabel(): TextStyle = labelSmall.copy(fontWeight = st
  * titleLarge's own weight). Named here rather than copied inline at the call
  * site (design rule: no ad-hoc TextStyle literals in components).
  */
-internal fun Typography.panelMetric(): TextStyle = titleLarge.copy(fontWeight = strongWeight)
+internal fun Typography.panelMetric(): TextStyle =
+    titleLarge.copy(fontWeight = strongWeight, fontFamily = ValueFontFamily, letterSpacing = VALUE_TRACKING_EM.em)
 
 /**
  * Return body text relaxed to the [FemtoDimens.GlanceTextSize] glance floor for
@@ -375,6 +394,13 @@ internal fun Typography.glanceCaption(
     )
 
 /**
+ * AVIN Avant 4 fork: a measured value at glance-caption size (the dock status
+ * values) in the monospace value face.
+ */
+internal fun Typography.glanceValue(): TextStyle =
+    glanceCaption().copy(fontFamily = ValueFontFamily, letterSpacing = VALUE_TRACKING_EM.em)
+
+/**
  * Return the music transport's position / duration caption style. Sized at
  * the [FemtoDimens.GlanceTextSize] glance floor — the progress-caption
  * relaxation AGENTS.md#automotive-overrides routes through that token — with
@@ -385,6 +411,8 @@ internal fun Typography.progressCaption(): TextStyle =
         fontSize = FemtoDimens.GlanceTextSize,
         fontWeight = strongWeight,
         fontFeatureSettings = TabularFigures,
+        fontFamily = ValueFontFamily,
+        letterSpacing = VALUE_TRACKING_EM.em,
     )
 
 /**
