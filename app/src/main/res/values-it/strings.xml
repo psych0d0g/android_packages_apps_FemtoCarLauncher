@@ -526,6 +526,8 @@
     <string name="settings_location_interval_desc">Frequenza con cui vengono richiesti aggiornamenti della posizione. Più breve è più fluido; più lungo riduce il carico sulle autoradio lente. Molti chip GNSS sono comunque limitati a un aggiornamento al secondo.</string>
     <string name="settings_group_location_min_distance">Distanza minima</string>
     <string name="settings_location_min_distance_desc">Ignora gli aggiornamenti più vicini di questa distanza all’ultima posizione; 0 fornisce ogni rilevamento.</string>
+    <string name="settings_group_thermal_throttle">Riduci il carico con il caldo</string>
+    <string name="settings_thermal_throttle_desc">Segue lo stato termico del sistema. Quando il dispositivo si scalda, gli aggiornamenti della posizione rallentano e usano una precisione bilanciata. Se si scalda ancora, la mappa segue il veicolo meno spesso e, a livelli gravi, smette di ridisegnarsi finché il dispositivo non si raffredda. La velocità e gli altri valori continuano ad aggiornarsi.</string>
     <string name="settings_group_background_ranging">Misurazione in background</string>
     <string name="settings_background_ranging_desc">Continua a misurare distanza e velocità media mentre usi un’altra app, come la navigazione. Usa il GPS in modo continuo con una notifica permanente, quindi consuma più energia.</string>
     <string name="settings_group_trip_auto_reset">Avvia un nuovo viaggio automaticamente</string>

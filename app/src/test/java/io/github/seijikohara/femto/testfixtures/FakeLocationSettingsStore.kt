@@ -46,5 +46,10 @@ internal class FakeLocationSettingsStore(
             it.copy(trackRetention = value)
         }
 
+    override suspend fun setThermalThrottleEnabled(value: Boolean) =
+        state.update {
+            it.copy(thermalThrottleEnabled = value)
+        }
+
     override suspend fun resetToDefaults() = state.update { LocationSettings.Default }
 }

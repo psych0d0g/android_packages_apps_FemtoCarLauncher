@@ -28,6 +28,7 @@ internal fun HomeRoute(
     val viewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val online by viewModel.online.collectAsStateWithLifecycle()
+    val mapThrottle by viewModel.mapThrottle.collectAsStateWithLifecycle()
     val updatePrompt by viewModel.updatePrompt.collectAsStateWithLifecycle()
     val receivedPlace by viewModel.receivedPlace.collectAsStateWithLifecycle()
     val currentOnReceivePlace by rememberUpdatedState(onReceivePlace)
@@ -61,6 +62,7 @@ internal fun HomeRoute(
         modifier = modifier,
         spectrum = viewModel.audioSpectrum,
         online = online,
+        mapThrottle = mapThrottle,
         updatePrompt = updatePrompt,
         sheetOpen = sheetOpen,
         // Built each composition, not remembered: a data class of stable fields

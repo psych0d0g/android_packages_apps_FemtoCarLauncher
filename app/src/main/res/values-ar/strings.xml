@@ -532,6 +532,8 @@
     <string name="settings_location_interval_desc">عدد مرات طلب تحديثات الموقع. الفاصل الأقصر أكثر سلاسة؛ والأطول يخفف الحمل على الوحدات الرئيسية البطيئة. كثير من شرائح GNSS لا تتجاوز تحديثًا واحدًا في الثانية على أي حال.</string>
     <string name="settings_group_location_min_distance">الحد الأدنى للمسافة</string>
     <string name="settings_location_min_distance_desc">تخطي التحديثات الأقرب من هذه المسافة إلى آخر موقع؛ القيمة 0 تمرر كل تحديد للموقع.</string>
+    <string name="settings_group_thermal_throttle">تقليل الحمل عند السخونة</string>
+    <string name="settings_thermal_throttle_desc">يتبع الحالة الحرارية للنظام. عندما يسخن الجهاز، تقل وتيرة تحديثات الموقع وتُستخدم دقة متوازنة. وعندما تزداد السخونة، تتبع الخريطة المركبة بوتيرة أقل، وفي المستويات الشديدة تتوقف عن إعادة الرسم حتى يبرد الجهاز. تستمر السرعة والقيم الأخرى في التحديث.</string>
     <string name="settings_group_background_ranging">القياس في الخلفية</string>
     <string name="settings_background_ranging_desc">مواصلة قياس المسافة ومتوسط السرعة أثناء استخدامك تطبيقًا آخر، مثل تطبيق التنقل. يعمل GPS باستمرار مع إشعار مستمر، لذا يستهلك طاقة أكبر.</string>
     <string name="settings_group_trip_auto_reset">بدء رحلة جديدة تلقائيًا</string>

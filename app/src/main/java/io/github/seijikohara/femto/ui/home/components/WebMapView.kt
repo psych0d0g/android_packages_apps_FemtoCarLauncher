@@ -46,6 +46,7 @@ import io.github.seijikohara.femto.data.display.MapStyleSetting
 import io.github.seijikohara.femto.data.map.MapRuntimeSignals
 import io.github.seijikohara.femto.data.routing.OnLinePoint
 import io.github.seijikohara.femto.data.routing.RoutePoint
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.ui.theme.LocalFemtoDarkTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -111,7 +112,8 @@ import kotlinx.coroutines.flow.first
  * nudges the map to re-measure/repaint; the WebView is paused only on ON_STOP (a
  * visible WebView paused on ON_PAUSE can drop its GL context). While [covered]
  * (a dashboard panel over the map) the WebView stays resumed but the page holds
- * its frames and receives no fixes.
+ * its frames and receives no fixes. A SEVERE [throttle] holds the page the same way,
+ * and a MODERATE one paces the fixes pushed to it (see [rememberPaced]).
  */
 @Composable
 internal fun WebMapView(
@@ -149,6 +151,10 @@ internal fun WebMapView(
     // page holds its frames (setMapPaused), so a hidden map stops easing and
     // rendering; the latest fix is pushed again on uncover.
     covered: Boolean = false,
+    // The thermal throttle (data/thermal): MODERATE paces the camera pushes
+    // ([ThrottleLevel.mapCameraIntervalMs]) and SEVERE freezes the page as
+    // [covered] does, so nothing renders until the device has cooled down.
+    throttle: ThrottleLevel = ThrottleLevel.NONE,
 ) {
     val context = LocalContext.current
     // The bridge object below is registered once per WebView instance and would
@@ -661,25 +667,36 @@ internal fun WebMapView(
     // second. The push comes when the follow's point arrives, with that fix's
     // bearing.
     //
-    // A paused page (covered by a panel) gets no fixes; its pause is pushed
-    // first, so an uncover resumes the page's frames before the re-pushed fix
-    // starts its move.
-    val paused = covered
+    // A paused page (covered by a panel, or frozen by the thermal throttle)
+    // gets no fixes; its pause is pushed first, so a release resumes the page's
+    // frames before the re-pushed fix starts its move. Under a MODERATE
+    // throttle the pushes reach the page paced (rememberPaced), at most one per
+    // interval, which the page's staleness window outlasts.
+    val paused = covered || throttle.freezesMap
     LaunchedEffect(webView, pageReady.value, paused) {
         if (!pageReady.value) return@LaunchedEffect
         webView.evaluateJavascript(setMapPausedScript(paused), null)
     }
     val fix = RoutePoint(location.latitude, location.longitude)
-    val camera = cameraPosition(fix = fix, vehiclePosition = route.vehicle)
+    val push =
+        rememberPaced(
+            CameraPush(
+                camera = cameraPosition(fix = fix, vehiclePosition = route.vehicle),
+                key =
+                    cameraKey(
+                        fix = fix,
+                        fixElapsedRealtimeNanos = location.elapsedRealtimeNanos,
+                        vehiclePosition = route.vehicle,
+                    ),
+                location = location,
+            ),
+            throttle.mapCameraIntervalMs,
+        )
     LaunchedEffect(
         webView,
         pageReady.value,
         paused,
-        cameraKey(
-            fix = fix,
-            fixElapsedRealtimeNanos = location.elapsedRealtimeNanos,
-            vehiclePosition = route.vehicle,
-        ),
+        push.key,
         mapConfig.zoom,
         mapConfig.tiltDeg,
         mapConfig.markerPos,
@@ -689,8 +706,8 @@ internal fun WebMapView(
         markerColor,
     ) {
         if (!pageReady.value || paused) return@LaunchedEffect
-        val bearing = location.carriedBearing(bearingHolder)
-        webView.evaluateJavascript(updateCameraScript(camera, bearing, mapConfig, markerColor), null)
+        val bearing = push.location.carriedBearing(bearingHolder)
+        webView.evaluateJavascript(updateCameraScript(push.camera, bearing, mapConfig, markerColor), null)
     }
     // OSM backend: push the MapLibre style URL + optional accent recolor palette.
     // The Google Maps backend picks its style through setGoogleMapsOptions below
@@ -962,6 +979,16 @@ internal fun cameraKey(
     fixElapsedRealtimeNanos: Long,
     vehiclePosition: OnLinePoint?,
 ): Any = vehiclePosition ?: StampedFix(fix, fixElapsedRealtimeNanos)
+
+// One camera push: where the camera goes, what the push is keyed on
+// (cameraKey), and the fix whose bearing it carries. Paced as a whole under a
+// MODERATE thermal throttle, so the position, the key and the bearing always
+// belong to the same fix.
+private data class CameraPush(
+    val camera: RoutePoint,
+    val key: Any,
+    val location: Location,
+)
 
 private data class StampedFix(
     val point: RoutePoint,

@@ -399,6 +399,7 @@ string/settings_group_speed 457071e2
 string/settings_group_system 6725e7bb
 string/settings_group_temperature b958ce8b
 string/settings_group_theme efb52e71
+string/settings_group_thermal_throttle e07314c7
 string/settings_group_track_recording cc9915b7
 string/settings_group_track_retention 95da88f0
 string/settings_group_trip_auto_reset f366e5bd
@@ -503,6 +504,7 @@ string/settings_subheader_map_color 028e9561
 string/settings_subheader_map_rendering e2fe3539
 string/settings_theme_dark 60acc53f
 string/settings_theme_light dbcd5e7b
+string/settings_thermal_throttle_desc 065cdbb3
 string/settings_title 74a883a0
 string/settings_track_delete 47c903f7
 string/settings_track_delete_confirm_message 3894d900

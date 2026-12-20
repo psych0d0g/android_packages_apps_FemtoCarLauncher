@@ -54,6 +54,7 @@ import io.github.seijikohara.femto.data.routing.RoutePersistence
 import io.github.seijikohara.femto.data.routing.routingAvailableFlow
 import io.github.seijikohara.femto.data.system.SystemStatus
 import io.github.seijikohara.femto.data.system.SystemStatusRepository
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.data.update.UpdateManifest
 import io.github.seijikohara.femto.data.update.UpdatePreferences
 import io.github.seijikohara.femto.data.update.UpdateRepository
@@ -105,6 +106,9 @@ internal class HomeViewModel(
     // Whether the default network has validated internet
     // (SystemStatusRepository.onlineFlow); backs [online].
     private val onlineFlow: Flow<Boolean>,
+    // How much load the launcher sheds at the device's thermal status
+    // (LocationGraph.throttleLevel); backs [mapThrottle].
+    private val throttleFlow: Flow<ThrottleLevel>,
     updatePort: UpdatePort,
     // The boot clock the motion gate judges a fix's age against; tests pin it,
     // because Robolectric's clock starts at zero.
@@ -240,6 +244,17 @@ internal class HomeViewModel(
         onlineFlow
             .catchAsDefault(HOME_VIEW_MODEL_TAG, "connectivity", ASSUMED_ONLINE)
             .stateIn(viewModelScope, WhileUiSubscribed, ASSUMED_ONLINE)
+
+    /**
+     * The thermal throttle for the live map (WebMapView). Its own state, apart
+     * from [uiState], for the reason [online] is: a level change must reach the
+     * map at once, not when the slowest dashboard source speaks again. Starts
+     * unthrottled.
+     */
+    val mapThrottle: StateFlow<ThrottleLevel> =
+        throttleFlow
+            .catchAsDefault(HOME_VIEW_MODEL_TAG, "thermal throttle", ThrottleLevel.NONE)
+            .stateIn(viewModelScope, WhileUiSubscribed, ThrottleLevel.NONE)
 
     /**
      * The build the dashboard's update prompt asks about, or null: an offer
@@ -557,6 +572,7 @@ internal val HomeViewModelFactory: ViewModelProvider.Factory =
                 displayStore = displayPreferences,
                 dockStore = DockPreferences(application),
                 onlineFlow = systemStatus.onlineFlow(),
+                throttleFlow = locationGraph.throttleLevel,
                 updatePort =
                     UpdatePort(
                         // The first collection here is what starts the updater and its daily

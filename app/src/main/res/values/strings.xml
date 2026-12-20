@@ -725,6 +725,8 @@
     <!-- Not translated: a unit symbol, written the same in every language (as on the dashboard). -->
     <string name="settings_location_min_distance_value" translatable="false">%1$d m</string>
     <string name="settings_location_min_distance_desc">Skip updates closer than this to the last position; 0 delivers every fix.</string>
+    <string name="settings_group_thermal_throttle">Reduce load when hot</string>
+    <string name="settings_thermal_throttle_desc">Follows the system\'s thermal status. When the device warms up, location updates slow down and use balanced accuracy. When it gets hotter, the map follows the vehicle less often, and at severe levels it stops redrawing until the device cools down. Speed and the other values keep updating.</string>
     <string name="settings_group_background_ranging">Background ranging</string>
     <string name="settings_background_ranging_desc">Keep measuring distance and average speed while you use another app, such as navigation. Runs continuous GPS with an ongoing notification, so it uses more power.</string>
     <string name="settings_group_trip_auto_reset">Start a new trip automatically</string>

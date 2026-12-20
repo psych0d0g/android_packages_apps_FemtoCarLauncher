@@ -338,6 +338,10 @@ internal sealed interface SettingsAction {
         val value: TrackRetentionSetting,
     ) : SettingsAction
 
+    data class SetThermalThrottle(
+        val value: Boolean,
+    ) : SettingsAction
+
     /** Stream the recorded track log as GPX into the SAF document [uri]. */
     data class ExportTrackLog(
         val uri: Uri,

@@ -27,6 +27,7 @@ class LocationPreferencesTest {
             store.setTripAutoReset(TripAutoResetSetting.OFF)
             store.setTrackRecordingEnabled(false)
             store.setTrackRetention(TrackRetentionSetting.UNLIMITED)
+            store.setThermalThrottleEnabled(false)
             val changed = store.settings.first()
             // An interval under the floor (the old 250 ms default) reads as the floor.
             store.setIntervalMillis(250L)
@@ -43,6 +44,7 @@ class LocationPreferencesTest {
                     tripAutoReset = TripAutoResetSetting.OFF,
                     trackRecordingEnabled = false,
                     trackRetention = TrackRetentionSetting.UNLIMITED,
+                    thermalThrottleEnabled = false,
                 ),
                 changed,
             )

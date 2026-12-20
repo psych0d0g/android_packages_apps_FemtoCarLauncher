@@ -14,31 +14,13 @@ import android.view.Choreographer
 import android.view.Display
 import androidx.core.content.getSystemService
 import io.github.seijikohara.femto.data.system.batteryPercentOrNull
+import io.github.seijikohara.femto.data.thermal.toThermalLevel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import kotlin.coroutines.resume
-
-/**
- * How a thermal level reads on the diagnostics surface. Mirrors
- * [PowerManager]'s `THERMAL_STATUS_*` ladder; [UNKNOWN] covers a missing
- * service. [isThrottling] marks the levels where the platform is already
- * slowing the device — the first suspect when "everything got sluggish".
- */
-internal enum class ThermalLevel(
-    val isThrottling: Boolean,
-) {
-    NONE(false),
-    LIGHT(false),
-    MODERATE(true),
-    SEVERE(true),
-    CRITICAL(true),
-    EMERGENCY(true),
-    SHUTDOWN(true),
-    UNKNOWN(false),
-}
 
 /** UI-thread frame-delivery stats from a short [Choreographer] sample. */
 internal data class FrameStats(
@@ -47,18 +29,6 @@ internal data class FrameStats(
     val worstMs: Long,
     val delayedPercent: Int,
 )
-
-internal fun Int?.toThermalLevel(): ThermalLevel =
-    when (this) {
-        PowerManager.THERMAL_STATUS_NONE -> ThermalLevel.NONE
-        PowerManager.THERMAL_STATUS_LIGHT -> ThermalLevel.LIGHT
-        PowerManager.THERMAL_STATUS_MODERATE -> ThermalLevel.MODERATE
-        PowerManager.THERMAL_STATUS_SEVERE -> ThermalLevel.SEVERE
-        PowerManager.THERMAL_STATUS_CRITICAL -> ThermalLevel.CRITICAL
-        PowerManager.THERMAL_STATUS_EMERGENCY -> ThermalLevel.EMERGENCY
-        PowerManager.THERMAL_STATUS_SHUTDOWN -> ThermalLevel.SHUTDOWN
-        else -> ThermalLevel.UNKNOWN
-    }
 
 /**
  * Reduce sampled vsync intervals to [FrameStats]; null when the sample is

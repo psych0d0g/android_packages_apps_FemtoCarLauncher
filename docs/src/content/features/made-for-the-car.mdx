@@ -55,6 +55,10 @@ The dashboard layout does not change with vehicle motion, and the launcher has n
 - Long music titles scroll only while the vehicle is parked and a track plays.
 - While the vehicle is known to be moving, an update does not start installing, and the dashboard does not show the update prompt. An install confirmation already on screen when motion starts stays answerable.
 
+## Heat
+
+A head unit with weak cooling can overheat with the live map and high-accuracy positioning running. The launcher follows the system's thermal status and sheds its own load as the device warms up: first it asks for positions less often and at balanced accuracy, then the map follows the vehicle every few seconds instead of with every position, and at a severe level the map stops redrawing until the device has cooled down. The speed and the other values keep updating throughout. **Settings → Location → Reduce load when hot** turns this off.
+
 ## Settings
 
 The dock's **Settings** button opens Settings. The [settings reference](/settings/) lists every row with its choices and its default. The categories, in order:

@@ -18,6 +18,7 @@ import androidx.core.location.LocationRequestCompat
 import io.github.seijikohara.femto.data.common.WhileUiSubscribed
 import io.github.seijikohara.femto.data.system.SystemPermissionSignals
 import io.github.seijikohara.femto.data.system.SystemStatus
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
@@ -56,6 +58,9 @@ internal class LocationRepository(
     // scope: Robolectric's SystemClock starts at zero, so tests would otherwise be unable to
     // place a fix's stamp on either side of "now".
     private val nowElapsedRealtimeNanos: () -> Long = SystemClock::elapsedRealtimeNanos,
+    // The thermal throttle (see ThermalThrottle); a change while collectors are live
+    // re-registers the listener with the throttled request, like a settings change.
+    throttle: Flow<ThrottleLevel>,
 ) {
     private val locationManager: LocationManager = checkNotNull(context.getSystemService())
 
@@ -249,8 +254,9 @@ internal class LocationRepository(
     private val shared: SharedFlow<Location?> =
         combine(
             settings.distinctUntilChanged(),
+            throttle.map { it.throttlesLocation }.distinctUntilChanged(),
             SystemPermissionSignals.refreshes.onStart { emit(Unit) },
-        ) { locationSettings, _ -> locationSettings }
+        ) { locationSettings, throttled, _ -> locationSettings.throttledBy(throttled) }
             .flatMapLatest { rawLocationFlow(it) }
             .dropUnusableFixes()
             .shareIn(scope, WhileUiSubscribed, replay = 1)

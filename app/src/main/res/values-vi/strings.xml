@@ -522,6 +522,8 @@
     <string name="settings_location_interval_desc">Tần suất yêu cầu cập nhật vị trí. Ngắn hơn thì mượt hơn; dài hơn thì giảm tải cho đầu xe chạy chậm. Dù vậy, nhiều chip GNSS chỉ cập nhật tối đa một lần mỗi giây.</string>
     <string name="settings_group_location_min_distance">Khoảng cách tối thiểu</string>
     <string name="settings_location_min_distance_desc">Bỏ qua các bản cập nhật gần vị trí trước đó hơn khoảng cách này; 0 sẽ nhận mọi lần định vị.</string>
+    <string name="settings_group_thermal_throttle">Giảm tải khi nóng</string>
+    <string name="settings_thermal_throttle_desc">Theo trạng thái nhiệt của hệ thống. Khi thiết bị ấm lên, cập nhật vị trí sẽ thưa hơn và dùng độ chính xác cân bằng. Khi nóng hơn nữa, bản đồ bám theo xe ít thường xuyên hơn, và ở mức nghiêm trọng sẽ ngừng vẽ lại cho đến khi thiết bị nguội. Tốc độ và các giá trị khác vẫn tiếp tục cập nhật.</string>
     <string name="settings_group_background_ranging">Đo trong nền</string>
     <string name="settings_background_ranging_desc">Tiếp tục đo quãng đường và tốc độ trung bình khi bạn dùng ứng dụng khác, chẳng hạn như ứng dụng dẫn đường. Tính năng này dùng GPS liên tục kèm một thông báo thường trực nên tốn pin hơn.</string>
     <string name="settings_group_trip_auto_reset">Tự động bắt đầu chuyến đi mới</string>

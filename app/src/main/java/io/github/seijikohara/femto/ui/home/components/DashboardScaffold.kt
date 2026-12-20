@@ -29,6 +29,7 @@ import io.github.seijikohara.femto.data.display.MapBackend
 import io.github.seijikohara.femto.data.music.MusicCardState
 import io.github.seijikohara.femto.data.places.PlaceTarget
 import io.github.seijikohara.femto.data.places.ReceivedPlace
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.ui.home.DashboardSettings
 import io.github.seijikohara.femto.ui.home.HomeAction
 import io.github.seijikohara.femto.ui.home.HomeUiState
@@ -87,6 +88,8 @@ internal fun DashboardScaffold(
     // The live map's connectivity reading (HomeViewModel.online), forwarded to
     // MapPanel.
     online: Boolean = true,
+    // The thermal throttle (HomeViewModel.mapThrottle), forwarded to MapPanel.
+    mapThrottle: ThrottleLevel = ThrottleLevel.NONE,
     // The video window (issue #390): its state, its events, and the player's
     // surface. Off by default, so every caller that does not show it lays out
     // as before.
@@ -217,6 +220,7 @@ internal fun DashboardScaffold(
                 .routeOverviewPart(overviewHost.partBounds, RouteOverviewPart.MAP),
         recenterNonce = camera.recenterNonce,
         online = online,
+        throttle = mapThrottle,
         onFollowChange = { camera.following = it },
         onBearingChange = { camera.bearingDeg = it },
         onOpenLicenses = { onAction(HomeAction.OpenLicenses) },

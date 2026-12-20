@@ -519,6 +519,10 @@ internal class SettingsViewModel(
                     locationPreferences.setTrackRetention(action.value)
                 }
 
+                is SettingsAction.SetThermalThrottle -> {
+                    locationPreferences.setThermalThrottleEnabled(action.value)
+                }
+
                 is SettingsAction.ExportTrackLog -> {
                     trackExportState.value = TrackExportState.Running
                     trackExportState.value =

@@ -524,6 +524,8 @@
     <string name="settings_location_interval_desc">Konum güncellemelerinin ne sıklıkla isteneceği. Kısa aralık daha akıcıdır; uzun aralık yavaş multimedya ünitelerinde yükü azaltır. Birçok GNSS yongası her durumda saniyede bir güncellemeyle sınırlıdır.</string>
     <string name="settings_group_location_min_distance">Minimum mesafe</string>
     <string name="settings_location_min_distance_desc">Son konuma bundan daha yakın güncellemeleri atla; 0 her konumu iletir.</string>
+    <string name="settings_group_thermal_throttle">Isınınca yükü azalt</string>
+    <string name="settings_thermal_throttle_desc">Sistemin ısıl durumunu izler. Cihaz ısındığında konum güncellemeleri seyrekleşir ve dengeli doğruluk kullanılır. Daha da ısınırsa harita aracı daha seyrek izler, ciddi seviyelerde ise cihaz soğuyana kadar yeniden çizilmez. Hız ve diğer değerler güncellenmeye devam eder.</string>
     <string name="settings_group_background_ranging">Arka planda ölçüm</string>
     <string name="settings_background_ranging_desc">Navigasyon gibi başka bir uygulamayı kullanırken mesafeyi ve ortalama hızı ölçmeye devam edin. Sürekli GPS ve devam eden bir bildirimle çalışır; bu nedenle daha fazla güç kullanır.</string>
     <string name="settings_group_trip_auto_reset">Otomatik olarak yeni yolculuk başlat</string>

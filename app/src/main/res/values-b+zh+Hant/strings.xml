@@ -522,6 +522,8 @@
     <string name="settings_location_interval_desc">要求位置更新的頻率。間隔越短越流暢；間隔越長，越能減輕低速車機的負擔。無論如何，許多 GNSS 晶片每秒最多只會更新一次。</string>
     <string name="settings_group_location_min_distance">最小距離</string>
     <string name="settings_location_min_distance_desc">略過與上次位置距離小於此值的更新；設為 0 會傳送每次定位結果。</string>
+    <string name="settings_group_thermal_throttle">過熱時降低負載</string>
+    <string name="settings_thermal_throttle_desc">依照系統的溫度狀態。裝置變熱時，位置更新會變慢並使用平衡精確度。溫度更高時，地圖跟隨車輛的頻率降低；達到嚴重等級時，地圖會停止重繪，直到裝置冷卻。速度和其他數值仍會持續更新。</string>
     <string name="settings_group_background_ranging">背景測距</string>
     <string name="settings_background_ranging_desc">使用導航等其他應用程式時，繼續測量距離和平均速度。這項功能會持續使用 GPS 並顯示常駐通知，因此耗電量較高。</string>
     <string name="settings_group_trip_auto_reset">自動開始新行程</string>

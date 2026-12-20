@@ -114,6 +114,7 @@ internal fun locationSettingsFacts(location: LocationSettings): List<DiagnosticF
         entry("Trip auto-reset", location.tripAutoReset.name),
         entry("Track recording", "${location.trackRecordingEnabled}"),
         entry("Track retention", location.trackRetention.name),
+        entry("Thermal throttle", "${location.thermalThrottleEnabled}"),
     )
 
 // The bookkeeping rides along with the setting: a pending-install record that

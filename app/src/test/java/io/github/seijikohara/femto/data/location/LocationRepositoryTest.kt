@@ -10,6 +10,7 @@ import androidx.core.content.getSystemService
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import io.github.seijikohara.femto.data.system.SystemPermissionSignals
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.testfixtures.MainDispatcherRule
 import io.github.seijikohara.femto.testfixtures.fakeLocation
 import kotlinx.coroutines.CoroutineScope
@@ -377,14 +378,32 @@ class LocationRepositoryTest {
             assertEquals(listOf(1.0, 2.0), fixes.map { it.latitude })
         }
 
+    @Test
+    fun `a thermal throttle re-registers the listener, once per location step`() =
+        runTest {
+            val throttle = MutableStateFlow(ThrottleLevel.NONE)
+            seedLastKnown(LocationManager.GPS_PROVIDER, fakeLocation())
+            val fixes = collectAll(repositoryFor(throttle = throttle).locationFlow().filterNotNull())
+            assertEquals(1, fixes.size)
+
+            // Each registration re-seeds the cached fix, which makes it observable.
+            throttle.value = ThrottleLevel.LIGHT
+            assertEquals(2, fixes.size, "the throttle did not re-register")
+            // A step with the same location effect does not re-register.
+            throttle.value = ThrottleLevel.MODERATE
+            assertEquals(2, fixes.size)
+        }
+
     private fun TestScope.repositoryFor(
         settings: Flow<LocationSettings> = flowOf(LocationSettings.Default),
+        throttle: Flow<ThrottleLevel> = flowOf(ThrottleLevel.NONE),
     ): LocationRepository =
         LocationRepository(
             application,
             settings,
             CoroutineScope(UnconfinedTestDispatcher(testScheduler)),
             nowElapsedRealtimeNanos = { clockNanos() },
+            throttle = throttle,
         )
 
     // The repository's boot clock follows the test scheduler, so GPS silence is judged on

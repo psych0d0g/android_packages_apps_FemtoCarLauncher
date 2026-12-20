@@ -522,6 +522,8 @@
     <string name="settings_location_interval_desc">位置情報の更新を要求する頻度です。短いほど滑らかになり、長いほど低速なヘッドユニットの負荷が減ります。多くの GNSS チップは、設定にかかわらず 1 秒に 1 回が上限です。</string>
     <string name="settings_group_location_min_distance">最小距離</string>
     <string name="settings_location_min_distance_desc">前回の位置からこの距離未満の更新はスキップします。0 にするとすべての測位を反映します。</string>
+    <string name="settings_group_thermal_throttle">高温時に負荷を下げる</string>
+    <string name="settings_thermal_throttle_desc">システムの温度状態に従います。デバイスが温まると、位置情報の更新間隔が長くなり、精度はバランスになります。さらに熱くなると地図が車両を追う頻度が下がり、深刻なレベルではデバイスが冷えるまで地図の再描画を止めます。速度やその他の値は更新され続けます。</string>
     <string name="settings_group_background_ranging">バックグラウンド計測</string>
     <string name="settings_background_ranging_desc">ナビなど他のアプリを使っている間も、距離と平均速度の計測を続けます。常時通知を表示して GPS を継続的に使うため、消費電力が増えます。</string>
     <string name="settings_group_trip_auto_reset">新しいトリップを自動で開始</string>

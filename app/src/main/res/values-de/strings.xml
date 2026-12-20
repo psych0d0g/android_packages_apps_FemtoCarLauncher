@@ -524,6 +524,8 @@
     <string name="settings_location_interval_desc">Wie oft Positionsupdates angefordert werden. Kürzer ist flüssiger; länger entlastet langsame Head-Units. Viele GNSS-Chips liefern ohnehin höchstens ein Update pro Sekunde.</string>
     <string name="settings_group_location_min_distance">Mindestabstand</string>
     <string name="settings_location_min_distance_desc">Updates überspringen, die näher als dieser Wert an der letzten Position liegen; 0 liefert jede Positionsbestimmung.</string>
+    <string name="settings_group_thermal_throttle">Last bei Hitze senken</string>
+    <string name="settings_thermal_throttle_desc">Folgt dem Temperaturstatus des Systems. Wird das Gerät warm, werden Positionsupdates seltener und mit ausgewogener Genauigkeit angefordert. Wird es heißer, folgt die Karte dem Fahrzeug seltener; bei starker Überhitzung zeichnet sie nicht mehr neu, bis das Gerät abgekühlt ist. Geschwindigkeit und die übrigen Werte werden weiter aktualisiert.</string>
     <string name="settings_group_background_ranging">Messung im Hintergrund</string>
     <string name="settings_background_ranging_desc">Entfernung und Durchschnittsgeschwindigkeit weiter messen, während Sie eine andere App nutzen, etwa eine Navigation. Nutzt dauerhaft GPS mit einer laufenden Benachrichtigung und verbraucht daher mehr Strom.</string>
     <string name="settings_group_trip_auto_reset">Neue Fahrt automatisch starten</string>

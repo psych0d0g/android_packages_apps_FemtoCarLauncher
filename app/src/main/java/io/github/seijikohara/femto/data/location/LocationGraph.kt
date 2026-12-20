@@ -4,6 +4,9 @@ import android.content.Context
 import android.location.Location
 import io.github.seijikohara.femto.data.common.ProcessSingleton
 import io.github.seijikohara.femto.data.common.WhileUiSubscribed
+import io.github.seijikohara.femto.data.thermal.ThermalThrottle
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
+import io.github.seijikohara.femto.data.thermal.thermalLevelFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -41,7 +44,20 @@ internal class LocationGraph private constructor(
 
     private val preferences: LocationSettingsStore = LocationPreferences(context)
 
-    private val locationRepository = LocationRepository(context, preferences.settings, scope = scope)
+    // One thermal throttle for the whole app: the location request below and the live
+    // map (HomeViewModel) read the same level, so they never disagree.
+    private val thermalThrottle =
+        ThermalThrottle(
+            thermalLevels = thermalLevelFlow(context),
+            enabled = preferences.settings.map { it.thermalThrottleEnabled },
+            scope = scope,
+        )
+
+    private val locationRepository =
+        LocationRepository(context, preferences.settings, scope = scope, throttle = thermalThrottle.level)
+
+    /** How much load the launcher sheds at the device's current thermal status. */
+    val throttleLevel: Flow<ThrottleLevel> = thermalThrottle.level
 
     private val trackPointDao = TrackLogDatabase.get(context).trackPointDao()
 

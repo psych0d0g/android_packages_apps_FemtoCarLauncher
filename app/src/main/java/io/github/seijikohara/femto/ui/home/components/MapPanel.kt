@@ -37,6 +37,7 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.MapPinOff
 import io.github.seijikohara.femto.R
 import io.github.seijikohara.femto.data.routing.RoutePoint
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.ui.home.LocationReading
 import io.github.seijikohara.femto.ui.theme.FemtoDimens
 import io.github.seijikohara.femto.ui.theme.FemtoIcon
@@ -60,6 +61,8 @@ internal fun MapPanel(
     // Validated-internet connectivity, forwarded to WebMapView so it can reload the
     // otherwise-blank offline map when connectivity returns.
     online: Boolean = true,
+    // The thermal throttle: forwarded to WebMapView, which paces or freezes the map.
+    throttle: ThrottleLevel = ThrottleLevel.NONE,
     onFollowChange: (Boolean) -> Unit = {},
     onBearingChange: (Float) -> Unit = {},
     // A tap on the tile credit; opens the licences and credits screen.
@@ -105,6 +108,7 @@ internal fun MapPanel(
                     modifier = Modifier.fillMaxSize(),
                     recenterNonce = recenterNonce,
                     online = online,
+                    throttle = throttle,
                     onFollowChange = onFollowChange,
                     onBearingChange = onBearingChange,
                     onOpenLicenses = onOpenLicenses,

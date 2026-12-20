@@ -522,6 +522,8 @@
     <string name="settings_location_interval_desc">Seberapa sering update posisi diminta. Lebih pendek lebih mulus; lebih panjang mengurangi beban pada head unit yang lambat. Banyak chip GNSS memang terbatas pada satu update per detik.</string>
     <string name="settings_group_location_min_distance">Jarak minimum</string>
     <string name="settings_location_min_distance_desc">Lewati update yang lebih dekat dari jarak ini ke posisi terakhir; 0 mengirim setiap posisi.</string>
+    <string name="settings_group_thermal_throttle">Kurangi beban saat panas</string>
+    <string name="settings_thermal_throttle_desc">Mengikuti status termal sistem. Saat perangkat menghangat, update posisi melambat dan memakai akurasi seimbang. Saat makin panas, peta lebih jarang mengikuti kendaraan, dan pada tingkat parah peta berhenti digambar ulang sampai perangkat dingin. Kecepatan dan nilai lainnya tetap diperbarui.</string>
     <string name="settings_group_background_ranging">Pengukuran di latar belakang</string>
     <string name="settings_background_ranging_desc">Terus mengukur jarak dan kecepatan rata-rata saat Anda memakai aplikasi lain, misalnya navigasi. Menjalankan GPS terus-menerus dengan notifikasi yang selalu tampil, sehingga memakai lebih banyak daya.</string>
     <string name="settings_group_trip_auto_reset">Mulai perjalanan baru otomatis</string>

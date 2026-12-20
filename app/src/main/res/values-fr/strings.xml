@@ -526,6 +526,8 @@
     <string name="settings_location_interval_desc">Fréquence des demandes de position. Plus court, c’est plus fluide\u00A0; plus long, cela allège les autoradios lents. De nombreuses puces GNSS sont de toute façon limitées à une mise à jour par seconde.</string>
     <string name="settings_group_location_min_distance">Distance minimale</string>
     <string name="settings_location_min_distance_desc">Ignorer les mises à jour plus proches que cette distance de la dernière position\u00A0; 0 transmet chaque position.</string>
+    <string name="settings_group_thermal_throttle">Réduire la charge en cas de chaleur</string>
+    <string name="settings_thermal_throttle_desc">Suit l’état thermique du système. Quand l’appareil chauffe, les mises à jour de position ralentissent et passent en précision équilibrée. S’il chauffe davantage, la carte suit le véhicule moins souvent et, à un niveau sévère, cesse de se redessiner jusqu’à ce que l’appareil refroidisse. La vitesse et les autres valeurs continuent de s’actualiser.</string>
     <string name="settings_group_background_ranging">Mesure en arrière-plan</string>
     <string name="settings_background_ranging_desc">Continuer à mesurer la distance et la vitesse moyenne pendant que vous utilisez une autre appli, par exemple de navigation. Utilise le GPS en continu avec une notification permanente, et consomme donc plus d’énergie.</string>
     <string name="settings_group_trip_auto_reset">Nouveau trajet automatique</string>

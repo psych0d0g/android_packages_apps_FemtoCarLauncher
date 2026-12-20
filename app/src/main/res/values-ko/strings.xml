@@ -522,6 +522,8 @@
     <string name="settings_location_interval_desc">위치 업데이트를 요청하는 빈도입니다. 짧을수록 부드럽고, 길수록 느린 헤드 유닛의 부하가 줄어듭니다. 많은 GNSS 칩은 설정과 관계없이 초당 1회가 최대입니다.</string>
     <string name="settings_group_location_min_distance">최소 거리</string>
     <string name="settings_location_min_distance_desc">마지막 위치에서 이 거리보다 가까운 업데이트는 건너뜁니다. 0이면 모든 위치를 전달합니다.</string>
+    <string name="settings_group_thermal_throttle">과열 시 부하 줄이기</string>
+    <string name="settings_thermal_throttle_desc">시스템의 발열 상태를 따릅니다. 기기가 따뜻해지면 위치 업데이트 간격이 길어지고 균형 정확도를 사용합니다. 더 뜨거워지면 지도가 차량을 덜 자주 따라가고, 심각한 수준에서는 기기가 식을 때까지 지도를 다시 그리지 않습니다. 속도와 다른 값은 계속 업데이트됩니다.</string>
     <string name="settings_group_background_ranging">백그라운드 측정</string>
     <string name="settings_background_ranging_desc">내비게이션 등 다른 앱을 사용하는 동안에도 거리와 평균 속도를 계속 측정합니다. 진행 중 알림과 함께 GPS를 계속 사용하므로 전력 소모가 늘어납니다.</string>
     <string name="settings_group_trip_auto_reset">자동으로 새 트립 시작</string>

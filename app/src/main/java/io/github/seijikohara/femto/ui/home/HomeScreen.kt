@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import io.github.seijikohara.femto.data.places.ReceivedPlace
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.data.update.UpdateManifest
 import io.github.seijikohara.femto.ui.home.components.DashboardScaffold
 import io.github.seijikohara.femto.ui.home.components.PreviewDashboardSettings
@@ -28,6 +29,8 @@ internal fun HomeScreen(
     spectrum: StateFlow<FloatArray?>? = null,
     // The live map's connectivity reading (HomeViewModel.online).
     online: Boolean = true,
+    // The thermal throttle for the live map (HomeViewModel.mapThrottle).
+    mapThrottle: ThrottleLevel = ThrottleLevel.NONE,
     // The build the update prompt asks about (HomeViewModel.updatePrompt), or null.
     updatePrompt: UpdateManifest? = null,
     // Whether one of the host's sheets covers the dashboard (Settings, the
@@ -49,6 +52,7 @@ internal fun HomeScreen(
         modifier = Modifier.fillMaxSize(),
         spectrum = spectrum,
         online = online,
+        mapThrottle = mapThrottle,
         video = video,
         receivedPlace = receivedPlace,
     )

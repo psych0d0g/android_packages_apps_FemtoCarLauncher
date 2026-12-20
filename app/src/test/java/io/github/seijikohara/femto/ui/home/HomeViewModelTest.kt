@@ -12,6 +12,7 @@ import io.github.seijikohara.femto.data.music.SPECTRUM_BAND_COUNT
 import io.github.seijikohara.femto.data.places.PlaceTarget
 import io.github.seijikohara.femto.data.places.ReceivedPlace
 import io.github.seijikohara.femto.data.places.ReceivedPlaceInbox
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.testfixtures.FAKE_MUSIC_PACKAGE
 import io.github.seijikohara.femto.testfixtures.MainDispatcherRule
 import io.github.seijikohara.femto.testfixtures.assertEvent
@@ -134,6 +135,22 @@ class HomeViewModelTest {
             runCurrent()
             assertEquals(HomeUiState.Initial, viewModel.uiState.value, "the dashboard state still waits")
             assertFalse(viewModel.online.value)
+        }
+
+    // The map's thermal pacing must not wait for the rest of the dashboard either.
+    @Test
+    fun `the thermal throttle reaches the map while another dashboard source has not emitted`() =
+        runTest {
+            val viewModel =
+                homeViewModel(
+                    calendarFlow = flow { awaitCancellation() },
+                    throttleFlow = flowOf(ThrottleLevel.SEVERE),
+                )
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            backgroundScope.launch { viewModel.mapThrottle.collect {} }
+            runCurrent()
+            assertEquals(HomeUiState.Initial, viewModel.uiState.value, "the dashboard state still waits")
+            assertEquals(ThrottleLevel.SEVERE, viewModel.mapThrottle.value)
         }
 
     // A cold start draws the dashboard before its sources speak; a grant prompt

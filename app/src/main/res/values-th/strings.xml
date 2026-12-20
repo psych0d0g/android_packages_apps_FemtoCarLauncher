@@ -522,6 +522,8 @@
     <string name="settings_location_interval_desc">ความถี่ในการขออัปเดตตำแหน่ง สั้นลงจะลื่นไหลขึ้น ยาวขึ้นจะลดภาระของเฮดยูนิตที่ช้า ชิป GNSS จำนวนมากอัปเดตได้สูงสุดวินาทีละครั้งไม่ว่าจะตั้งค่าอย่างไร</string>
     <string name="settings_group_location_min_distance">ระยะทางขั้นต่ำ</string>
     <string name="settings_location_min_distance_desc">ข้ามการอัปเดตที่ใกล้ตำแหน่งล่าสุดน้อยกว่าระยะนี้ 0 จะส่งทุกตำแหน่งที่ระบุได้</string>
+    <string name="settings_group_thermal_throttle">ลดภาระเมื่อร้อน</string>
+    <string name="settings_thermal_throttle_desc">ทำตามสถานะความร้อนของระบบ เมื่ออุปกรณ์เริ่มอุ่น การอัปเดตตำแหน่งจะช้าลงและใช้ความแม่นยำแบบสมดุล เมื่อร้อนขึ้นอีก แผนที่จะติดตามรถน้อยลง และในระดับรุนแรงจะหยุดวาดแผนที่ใหม่จนกว่าอุปกรณ์จะเย็นลง ความเร็วและค่าอื่นๆ ยังคงอัปเดตตามปกติ</string>
     <string name="settings_group_background_ranging">การวัดระยะในเบื้องหลัง</string>
     <string name="settings_background_ranging_desc">วัดระยะทางและความเร็วเฉลี่ยต่อไปขณะที่คุณใช้แอปอื่น เช่น แอปนำทาง โดยใช้ GPS ต่อเนื่องพร้อมการแจ้งเตือนที่แสดงตลอด จึงใช้พลังงานมากขึ้น</string>
     <string name="settings_group_trip_auto_reset">เริ่มทริปใหม่โดยอัตโนมัติ</string>

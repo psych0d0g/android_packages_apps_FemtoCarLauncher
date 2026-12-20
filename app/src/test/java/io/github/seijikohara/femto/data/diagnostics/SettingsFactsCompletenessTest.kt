@@ -21,6 +21,7 @@ private val locationPropertyToFactLabel: Map<String, String> =
         "tripAutoReset" to "Trip auto-reset",
         "trackRecordingEnabled" to "Track recording",
         "trackRetention" to "Track retention",
+        "thermalThrottleEnabled" to "Thermal throttle",
     )
 
 private val updatePropertyToFactLabel: Map<String, String> =

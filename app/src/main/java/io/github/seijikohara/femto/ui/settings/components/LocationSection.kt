@@ -90,6 +90,17 @@ internal fun LocationSection(
                 description = stringResource(R.string.settings_location_min_distance_desc),
             )
         }
+        // The thermal throttle (data/thermal/ThermalThrottle.kt) acts only once the
+        // platform reports a warming device; off keeps the configured rates.
+        item { shapes ->
+            SwitchRow(
+                title = stringResource(R.string.settings_group_thermal_throttle),
+                checked = uiState.location.thermalThrottleEnabled,
+                onCheckedChange = { onAction(SettingsAction.SetThermalThrottle(it)) },
+                shapes = shapes,
+                summary = stringResource(R.string.settings_thermal_throttle_desc),
+            )
+        }
         item { shapes ->
             SwitchRow(
                 title = stringResource(R.string.settings_group_background_ranging),

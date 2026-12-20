@@ -156,6 +156,7 @@ class SettingsViewModelTest {
             locationStore.setTripAutoReset(TripAutoResetSetting.HOURS_12)
             locationStore.setTrackRecordingEnabled(false)
             locationStore.setTrackRetention(TrackRetentionSetting.UNLIMITED)
+            locationStore.setThermalThrottleEnabled(false)
             val location = locationStore.settings.first()
             navigationStore.setRerouteAutomatically(false)
             navigationStore.setSuggestOtherRoutes(false)
@@ -323,6 +324,14 @@ class SettingsViewModelTest {
             viewModel().onAction(SettingsAction.SetLocationIntervalMillis(2_000L))
             advanceUntilIdle()
             assertEquals(2_000L, locationStore.settings.first().intervalMillis)
+        }
+
+    @Test
+    fun `SetThermalThrottle writes the value to the store`() =
+        runTest(dispatcher) {
+            viewModel().onAction(SettingsAction.SetThermalThrottle(false))
+            advanceUntilIdle()
+            assertEquals(false, locationStore.settings.first().thermalThrottleEnabled)
         }
 
     @Test

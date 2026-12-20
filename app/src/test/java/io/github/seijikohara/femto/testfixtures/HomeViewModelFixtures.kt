@@ -19,6 +19,7 @@ import io.github.seijikohara.femto.data.routing.ActiveRoute
 import io.github.seijikohara.femto.data.routing.NavigationSettings
 import io.github.seijikohara.femto.data.routing.RouteFix
 import io.github.seijikohara.femto.data.system.SystemStatus
+import io.github.seijikohara.femto.data.thermal.ThrottleLevel
 import io.github.seijikohara.femto.data.update.UpdateSettings
 import io.github.seijikohara.femto.data.update.UpdateState
 import io.github.seijikohara.femto.data.weather.WeatherSnapshot
@@ -86,6 +87,7 @@ internal fun homeViewModel(
     displayStore: DisplaySettingsStore = FakeDisplaySettingsStore(),
     dockStore: DockSettingsStore = FakeDockSettingsStore(),
     onlineFlow: Flow<Boolean> = flowOf(true),
+    throttleFlow: Flow<ThrottleLevel> = flowOf(ThrottleLevel.NONE),
     updateStateFlow: Flow<UpdateState> = flowOf(UpdateState.Disabled),
     updateSettingsFlow: Flow<UpdateSettings> = flowOf(UpdateSettings.Default),
     recordUpdatePrompted: suspend (Int) -> Unit = {},
@@ -128,6 +130,7 @@ internal fun homeViewModel(
         displayStore = displayStore,
         dockStore = dockStore,
         onlineFlow = onlineFlow,
+        throttleFlow = throttleFlow,
         updatePort =
             UpdatePort(
                 state = updateStateFlow,
